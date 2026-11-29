@@ -4,7 +4,7 @@ description: Define measurable success criteria for an LLM application and desig
 type: reactive
 metadata:
   author: bytesbybrandon
-  version: "1.0.1"
+  version: "1.1.0"
   maturity: Alpha
 ---
 

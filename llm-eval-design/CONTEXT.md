@@ -51,7 +51,7 @@ An approval is valid only for the exact revisions it names.
 3. A credential never enters a payload, prompt, ledger, or projection. Only an environment variable name does.
 4. Model identifiers are verified from a current source at harness and run time.
 5. The grader model differs from the model under test.
-6. An LLM grader is calibrated on labeled examples before scoring. A failed calibration returns to GRADING and passes APPROVE_PLAN again.
+6. An LLM grader is calibrated on labeled examples before scoring. It must meet both overall agreement and agreement on failing labels, and the set must hold the planned number of failing labels. A failed calibration returns to GRADING and passes APPROVE_PLAN again.
 7. Privacy style criteria score cases with and without sensitive data, so over-refusal is measured.
 8. Grader output is parsed defensively. A bad reply is a counted grader error.
 9. Held-out cases are never used to tune.

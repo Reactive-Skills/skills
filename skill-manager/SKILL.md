@@ -4,7 +4,7 @@ description: >-
   Full CRUD lifecycle management for skills. Uses reactive-skills-axi CLI for execution. Authors only in the explicitly selected registered source and uses absolute paths. Use when the user wants to CREATE a new skill and decide whether it should be standard or reactive (flat or hierarchical), UPDATE an existing passive or reactive skill, DELETE a skill, MIGRATE_LEGACY a SKILL.md-only skill to reactive format, or MIGRATE_REACTIVE a v1 reactive skill to v2.0.0. Triggers on: "create a skill", "create a reactive skill", "manage skills", "skill lifecycle", "scaffold a skill", "install a skill", "remove a skill", "migrate a skill", "convert skill to reactive", "upgrade reactive skill", or any skill management request.
 metadata:
   author: bytesbybrandon
-  version: "1.6.0"
+  version: "1.6.3"
   type: reactive
 ---
 

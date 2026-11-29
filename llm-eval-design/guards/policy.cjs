@@ -15,6 +15,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sameSet = (a, b) => same([...a].sort(), [...b].sort());
 const close = (a, b) => Math.abs(a - b) < 1e-9;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const fraction = value => number(value) && value > 0 && value <= 1;
 
 const keys = ['selected_runtime', 'intake', 'criteria', 'eval_design', 'grading', 'plan_approval',
   'harness', 'run_approval', 'calibration', 'results', 'stop', 'report'];
@@ -102,7 +103,10 @@ function gradingValid(g, criteria, design, intake) {
   const needsValidation = g.graders.some(x => x.kind === 'llm');
   if (!needsValidation) return g.validation === null;
   const v = g.validation;
-  return object(v) && positive(v.labeled_set_size) && number(v.min_agreement) && v.min_agreement > 0 && v.min_agreement <= 1
+  // Raw agreement alone rewards a grader that always passes on a pass-heavy set,
+  // so the plan also fixes how many failing labels the set holds and how often the grader must catch them.
+  return object(v) && positive(v.labeled_set_size) && fraction(v.min_agreement)
+    && positive(v.min_failing_labels) && v.min_failing_labels < v.labeled_set_size && fraction(v.min_failing_agreement)
     && text(v.method) && text(v.rationale);
 }
 
@@ -160,8 +164,12 @@ function calibrationValid(c, ctx) {
     && count(c.agreement_count) && c.agreement_count <= c.labeled_set_size
     && count(c.grader_error_count) && c.grader_error_count <= c.labeled_set_size - c.agreement_count
     && number(c.agreement) && close(c.agreement, c.agreement_count / c.labeled_set_size)
-    && c.min_agreement === v.min_agreement && typeof c.passed === 'boolean'
-    && c.passed === (c.agreement >= v.min_agreement);
+    && c.min_agreement === v.min_agreement
+    && count(c.failing_label_count) && c.failing_label_count >= v.min_failing_labels && c.failing_label_count <= c.labeled_set_size
+    && count(c.failing_agreement_count) && c.failing_agreement_count <= c.failing_label_count && c.failing_agreement_count <= c.agreement_count
+    && number(c.failing_agreement) && close(c.failing_agreement, c.failing_agreement_count / c.failing_label_count)
+    && c.min_failing_agreement === v.min_failing_agreement && typeof c.passed === 'boolean'
+    && c.passed === (c.agreement >= v.min_agreement && c.failing_agreement >= v.min_failing_agreement);
 }
 
 function resultsValid(r, ctx) {

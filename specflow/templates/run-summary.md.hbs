@@ -1,0 +1,16 @@
+# specflow run: {{context.request.slug}}
+
+- Process: {{context.request.process}}
+- Request: {{context.request.description}}
+{{#if context.sdd_record}}
+- Feature directory: {{context.sdd_record.feature_dir}}
+- Convergence rounds: {{context.sdd_record.converge_round}}
+{{/if}}
+{{#if context.bug_record}}
+- Bug directory: {{context.bug_record.dir}}
+- Fix attempts: {{context.bug_record.fix_attempt}}
+{{/if}}
+{{#if context.assess_record}}
+- Assessment directory: {{context.assess_record.dir}}
+- Verdict: {{context.assess_record.verdict}}
+{{/if}}
