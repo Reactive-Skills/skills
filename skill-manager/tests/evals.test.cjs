@@ -173,6 +173,28 @@ test('FAIL is completed evidence, while critical regression blocks comparison', 
   assert.match(result.failures.join(' '), /critical assertion/);
 });
 
+test('a paired non-critical regression blocks comparison even when aggregate success holds', t => {
+  const f = fixture(t);
+  f.spec.scenarios[0].assertions[0].critical = false;
+  f.addCheckpoint('baseline');
+  f.addCheckpoint('guidance');
+  const pick = (checkpoint, repetition) => f.records.find(r => r.checkpoint === checkpoint && r.scenario_id === f.spec.scenarios[0].id && r.arm === 'with-skill' && r.repetition === repetition);
+  const fail = record => {
+    record.status = 'FAIL';
+    record.assertions[0].status = 'FAIL';
+    record.assertions[0].reason = 'Synthetic non-critical failure';
+    f.editEvidence(record, e => { e.observations[0].status = 'FAIL'; e.observations[0].detail = 'Synthetic failure'; });
+  };
+  fail(pick('baseline', 2));
+  fail(pick('guidance', 1));
+  const result = f.check({ mode: 'compare', baseline: 'baseline', candidate: 'guidance' });
+  assert.equal(result.exit_code, 1, JSON.stringify(result.failures));
+  const regressed = pick('guidance', 1).id;
+  assert.ok(result.failures.some(failure => failure.startsWith(`${regressed}: assertion `) && failure.includes('regressed')), result.failures.join('\n'));
+  assert.ok(!result.failures.some(failure => failure.startsWith(`${pick('guidance', 2).id}:`)), 'an improvement is not a failure');
+  assert.ok(!result.failures.some(failure => /task success regressed/.test(failure)), 'aggregate success is unchanged');
+});
+
 test('NOT_RUN stays incomplete and cannot claim successful assertions', t => {
   const f = fixture(t);
   f.addCheckpoint('baseline');

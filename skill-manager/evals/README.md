@@ -53,6 +53,7 @@ Some command wrappers normalize nonzero exit codes; read the JSON exit_code fiel
 Structure PASS does not imply measured quality.
 Coverage requires 24 completed trials for each checkpoint; a FAIL is completed evidence, while NOT_RUN remains incomplete.
 Comparison requires complete comparable checkpoints, all candidate critical assertions passing, and no reduction in successful tasks for either arm.
+It also pairs each candidate trial with the baseline trial of the same profile, scenario, arm, and repetition; any assertion, critical or not, that passed in the baseline trial must still pass, so a regression cannot hide behind an improvement elsewhere.
 Compare runtime build identity, tool availability and versions, and actual executor metadata across checkpoints.
 Keep dependent adoption gated until baseline failures are understood and the approved candidate passes its critical assertions.
 Ordinary CI runs only Node tests and specification/fixture validation, without providers or live model calls.

@@ -25,6 +25,8 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
     Sentence 1 mirrors the target title with the core stack.
     Sentence 2 gives two or three headline metrics.
     Sentence 3 is a benefit line of about 20 words: third person with an implied subject (no "I"), stating what the employer gets, with a `without` clause naming the avoided cost, built from a verified project record, or a verified role-level metric when no records exist, in the employer's vocabulary (see `references/professional-voice-standards.md`).
+    Write the sentences as one paragraph on a single line, separated by spaces.
+    This overrides any one-sentence-per-line Markdown rule for the summary.
 - Overqualification & Down-Leveling Calibration (when `overqualified_risk == true`):
   - Apply grounded language mappings from `calibrate_framing.md`.
   - Strip out raw year-count lead-ins ("15+ years").
@@ -76,7 +78,14 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
 2. Draft `resume.md` adhering to all ATS and calibration constraints, or follow `Revision After Authenticity Review` when flags are present.
 3. Draft `cover_letter.md` adhering to voice rules and intent framing, unless this is a revision pass.
 4. Save both files to the target role directory.
-5. After the chronology audit passes, emit `MATERIALS_DRAFTED` with payload `{"resume_path": resume_path, "cover_letter_path": cover_letter_path, "timeline_reconciled": true, "unresolved_gap_count": 0, "timeline_audit_notes": timeline_audit_notes, "cover_letter_text": cover_letter_text, "voice_register": voice_register}`.
+5. Prefer the saved-letter reference path after the chronology audit passes. Use the selected runtime and same run UUID:
+   ```bash
+   reactive-skills-axi emit resume-manager MATERIALS_DRAFTED --job <run-uuid> --payload '{"resume_path":"<resume-path>","cover_letter_path":"<letter-path>","timeline_reconciled":true,"unresolved_gap_count":0,"timeline_audit_notes":"<audit-notes>","voice_register":"<selected-register>"}' --evidence '{"/cover_letter_text":{"path":"<workspace-relative-letter-path>","media_type":"text/markdown"}}'
+   ```
+   Use the actual saved letter, audit values, and voice register. The runtime resolves `/cover_letter_text` into the same scoped voice judgment; do not also send that text inline or under `contextUpdates`.
+   Re-import the current file on every revision. If import or verification fails, correct the file/reference before retrying; do not signal success without the content check.
+   The MCP equivalent supplies that pointer map in `reactive_emit_signal.evidence`.
+6. For an inline submission on the same compatible runtime, emit `MATERIALS_DRAFTED` with payload `{"resume_path": resume_path, "cover_letter_path": cover_letter_path, "timeline_reconciled": true, "unresolved_gap_count": 0, "timeline_audit_notes": timeline_audit_notes, "cover_letter_text": cover_letter_text, "voice_register": voice_register}`.
    Send `cover_letter_text` (the full letter) and `voice_register` as top-level payload fields: the voice judgment reads only those two fields.
 
 ## Atomic Verification Checklist
@@ -86,6 +95,7 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
 - [CRUCIAL] Every bullet sits under the employer or project where the work was actually done.
 - [CRUCIAL] Contact info in primary body text without emojis or header XML.
 - [CRUCIAL] Summary sentence 3 is a benefit line with a `without` clause, built from a verified project record or role-level metric.
+- [CRUCIAL] The Professional Summary is one paragraph: all sentences on a single line of `resume.md`, with no line breaks between them.
 - [CRUCIAL] Every metric comes from a record marked `verified: yes` or, when no records exist, from the profile's role-level text; no non-claim or confidential product name appears.
 - [CRUCIAL] Every dated role from the master profile has been compared with the tailored resume timeline.
 - [CRUCIAL] No unexplained employment gaps remain before export.

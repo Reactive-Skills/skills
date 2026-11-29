@@ -46,6 +46,8 @@ Constrain the output: a number, yes or no, or a label inside tags.
 Let the grader reason before it answers.
 Use a grader model different from the model under test.
 Validate the grader on a labeled set and require a stated agreement before scoring.
+Also require agreement on the failing labels. On a set that is 90 percent passes, a grader that always says pass reaches 0.9 raw agreement while catching no failures.
+Seed the failing labels with plausible but wrong outputs so a grader that rewards surface features is exposed.
 Treat an unparsable reply as a grader error. Count it and report it.
 
 ## Pitfalls this skill designs against

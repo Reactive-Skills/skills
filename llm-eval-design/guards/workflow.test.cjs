@@ -114,7 +114,8 @@ const gradingRecord = (revision = 1, criteriaRevision = 1, designRevision = 1, l
     ...(llm ? [{ criterion_id: 'tone', kind: 'llm', llm: llmGrader() }] : []),
     { criterion_id: 'latency', kind: 'code' }
   ],
-  validation: llm ? { labeled_set_size: 20, min_agreement: 0.85, method: 'Compare grader scores with human ratings', rationale: 'Twenty examples spread across the scale' } : null
+  validation: llm ? { labeled_set_size: 20, min_agreement: 0.85, min_failing_labels: 4, min_failing_agreement: 0.75,
+    method: 'Compare grader scores with human ratings', rationale: 'Twenty examples spread across the scale, at least four of them failing' } : null
 });
 const revisions = (c = 1, e = 1, g = 1) => ({ criteria: c, eval_design: e, grading: g });
 const approval = (exit, rev = revisions()) => ({ approved: true, exit, revisions: rev, owner: 'Fixture user', source: 'fixture:explicit-approval' });
@@ -129,7 +130,8 @@ const runApprovalRecord = (llm = true, rev = revisions()) => ({
   max_cost_usd: 3, api_key_env: 'FIXTURE_API_KEY', model_ids: modelIds(llm), revisions: rev, owner: 'Fixture user', source: 'fixture:explicit-approval'
 });
 const calibrationRecord = (extra = {}) => ({ kind: 'observed', grading_revision: 1, labeled_set_size: 20, agreement_count: 18, agreement: 0.9,
-  min_agreement: 0.85, grader_error_count: 0, passed: true, evidence_refs: ['fixture:calibration'], ...extra });
+  min_agreement: 0.85, failing_label_count: 4, failing_agreement_count: 3, failing_agreement: 0.75, min_failing_agreement: 0.75,
+  grader_error_count: 0, passed: true, evidence_refs: ['fixture:calibration'], ...extra });
 const resultRow = (id, value, threshold, comparator, passed) => ({ criterion_id: id, value, threshold, comparator, passed, n: 100, grader_error_count: 0, evidence_refs: ['fixture:' + id] });
 const resultsRecord = (llm = true, total = llm ? 200 : 100) => ({ kind: 'observed', total_calls_made: total, cost_usd: 1.2, criteria: [
   resultRow('accuracy', 0.92, 0.9, '>=', true), ...(llm ? [resultRow('tone', 3.5, 4, '>=', false)] : []), resultRow('latency', 1800, 2000, '<=', true)] });
@@ -282,7 +284,12 @@ test('design records that break an invariant are refused', async t => {
     g => { g.graders[1].llm.reasoning_enabled = false; },
     g => { g.graders[1].llm.malformed_output_policy = 'crash'; },
     g => { g.validation = null; },
-    g => { g.validation.min_agreement = 0; }
+    g => { g.validation.min_agreement = 0; },
+    g => { delete g.validation.min_failing_labels; },
+    g => { g.validation.min_failing_labels = 0; },
+    g => { g.validation.min_failing_labels = 20; },
+    g => { delete g.validation.min_failing_agreement; },
+    g => { g.validation.min_failing_agreement = 0; }
   ]) { const g = gradingRecord(); mutate(g); await reject(engine, 'GRADING_READY', { grading: g }); }
 });
 
@@ -312,12 +319,34 @@ test('credential-like values and unsafe paths are refused', async t => {
   ]) { const r = runApprovalRecord(); mutate(r); await reject(engine, 'RUN_APPROVED', { run_approval: r }, { approved: true }); }
 });
 
+test('a grader that always passes cannot calibrate on a pass-heavy labeled set', async t => {
+  const { engine } = await fixture(t);
+  await toCalibrate(engine);
+  // Forty labels, four failing. Answering "pass" every time agrees on 36 of 40 (0.9) but on none of the failing labels.
+  const alwaysPass = { labeled_set_size: 40, agreement_count: 36, agreement: 0.9, failing_label_count: 4, failing_agreement_count: 0, failing_agreement: 0 };
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ ...alwaysPass, passed: true }) });
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ ...alwaysPass, passed: false }) });
+  await signal(engine, 'CALIBRATION_FAILED', { calibration: calibrationRecord({ ...alwaysPass, passed: false }), plan_approval: null, harness: null, run_approval: null },
+    'ACTIVE.GRADING', { reason: 'Grader never fails a failing example' });
+});
+
+test('a labeled set without enough failing examples cannot calibrate', async t => {
+  const { engine } = await fixture(t);
+  await toCalibrate(engine);
+  const sparse = calibrationRecord({ agreement_count: 19, agreement: 0.95, failing_label_count: 2, failing_agreement_count: 2, failing_agreement: 1 });
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: sparse });
+  await reject(engine, 'CALIBRATION_FAILED', { calibration: { ...sparse, passed: false }, plan_approval: null, harness: null, run_approval: null }, { reason: 'x' });
+});
+
 test('calibration and results must be computed, not asserted', async t => {
   const { engine } = await fixture(t);
   await toCalibrate(engine);
   await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ agreement: 0.99 }) });
   await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ agreement_count: 10, agreement: 0.5, passed: true }) });
   await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ labeled_set_size: 10, agreement_count: 9, agreement: 0.9 }) });
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ failing_agreement: 1 }) });
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ failing_agreement_count: 5, failing_agreement: 1.25 }) });
+  await reject(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord({ min_failing_agreement: 0.5 }) });
   await signal(engine, 'CALIBRATION_PASSED', { calibration: calibrationRecord() }, 'ACTIVE.RUN.SCORE');
   const flipped = resultsRecord(); flipped.criteria[1].passed = true;
   await reject(engine, 'SCORING_COMPLETE', { results: flipped });

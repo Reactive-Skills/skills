@@ -16,8 +16,11 @@ The grader reasons before it answers.
 The grader model differs from intake.model_under_test.
 Malformed grader output is counted as a grader error and reported. It never crashes the run and never counts as a pass.
 ## Validation
-When any grader is LLM graded, set validation = { labeled_set_size, min_agreement, method, rationale }.
-min_agreement is above 0 and at most 1. Explain how the labeled set size gives a meaningful estimate.
+When any grader is LLM graded, set validation = { labeled_set_size, min_agreement, min_failing_labels, min_failing_agreement, method, rationale }.
+min_agreement and min_failing_agreement are above 0 and at most 1. Explain how the labeled set size gives a meaningful estimate.
+A failing label is a human-labeled example the grader should score as not meeting the criterion.
+min_failing_labels is at least 1 and below labeled_set_size. Raw agreement alone rewards a grader that always passes on a pass-heavy set, so require enough failing labels to measure whether the grader catches failures.
+Include plausible but wrong outputs among the failing labels, such as correct format with wrong content, padding, or rubric keywords with no substance.
 When no grader is LLM graded, set validation to null.
 ## Exit
 Emit GRADING_READY with contextUpdates.grading = { revision, criteria_revision, eval_design_revision, graders: [...], validation }.

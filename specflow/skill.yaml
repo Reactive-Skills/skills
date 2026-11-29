@@ -1,0 +1,298 @@
+schema_version: 2.1.0
+name: specflow
+version: 0.1.0
+description: >-
+  Reactive spec-driven development workflow inspired by github/spec-kit with three
+  processes: build a feature from a specification, fix a bug with an approved
+  diagnosis, and assess whether an idea deserves investment.
+initial_state: INIT
+strict_execution: true
+runtime_requirements:
+  min_runtime_version: "0.16.0"
+  required_capabilities:
+    - runtime.bootloader
+    - runtime.preflight
+    - runtime.transport_handshake
+context_keys:
+  - request
+  - sdd_record
+  - bug_record
+  - assess_record
+  - outcome
+deliverable_projections:
+  - template: templates/run-summary.md.hbs
+    output: ".docs/specflow/{{context.request.slug}}/summary.md"
+    trigger_on: [CONVERGED, CONVERGE_SKIPPED, GAPS_REMAIN, CRITICAL_ISSUES, IMPLEMENT_BLOCKED, TEST_PASSED, FIX_LIMIT_REACHED, FIX_BLOCKED, ASSESS_BLOCKED, VERDICT_ACCEPTED, HANDOFF_DECLINED]
+states:
+  INIT:
+    description: Verify the reactive runtime before any workflow work.
+    prompt_template: states/init.md
+    transitions:
+      RUNTIME_READY:
+        target: ACTIVE
+      SETUP_REQUIRED:
+        target: ERROR
+  ACTIVE:
+    description: Owns every nonterminal process and handles cancellation and unrecoverable failure.
+    initial_substate: ROUTING
+    transitions:
+      CANCEL:
+        target: CANCELLED
+      FAILED:
+        target: ERROR
+    substates:
+      ROUTING:
+        description: Choose the process and record the request and slug.
+        prompt_template: states/routing.md
+        transitions:
+          SDD_SELECTED:
+            target: ACTIVE.SDD
+            guard: "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          BUGFIX_SELECTED:
+            target: ACTIVE.BUGFIX
+            guard: "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          ASSESS_SELECTED:
+            target: ACTIVE.ASSESS
+            guard: "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+      SDD:
+        description: Spec-driven development from constitution to converged implementation.
+        initial_substate: CONSTITUTION
+        substates:
+          CONSTITUTION:
+            description: Create, amend, or skip the project constitution.
+            prompt_template: states/sdd/constitution.md
+            transitions:
+              CONSTITUTION_READY:
+                target: ACTIVE.SDD.SPECIFY
+              CONSTITUTION_SKIPPED:
+                target: ACTIVE.SDD.SPECIFY
+                guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          SPECIFY:
+            description: Write or revise the feature specification.
+            prompt_template: states/sdd/specify.md
+            transitions:
+              SPEC_DRAFTED:
+                target: ACTIVE.SDD.CLARIFY
+          CLARIFY:
+            description: Resolve high-impact ambiguity in the specification.
+            prompt_template: states/sdd/clarify.md
+            transitions:
+              CLARIFIED:
+                target: ACTIVE.SDD.CHECKLIST
+              CLARIFY_SKIPPED:
+                target: ACTIVE.SDD.CHECKLIST
+                guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          CHECKLIST:
+            description: Write requirement-quality checklists.
+            prompt_template: states/sdd/checklist.md
+            transitions:
+              CHECKLIST_READY:
+                target: ACTIVE.SDD.SPEC_REVIEW
+              CHECKLIST_SKIPPED:
+                target: ACTIVE.SDD.SPEC_REVIEW
+                guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          SPEC_REVIEW:
+            description: Human approval of the specification before planning.
+            prompt_template: states/sdd/spec_review.md
+            human_gate:
+              type: choice
+              tool: ask_question
+              options:
+                - Approve spec
+                - Request changes
+                - Stop
+            transitions:
+              USER_APPROVED:
+                target: ACTIVE.SDD.PLAN
+              USER_REVISION_REQUESTED:
+                target: ACTIVE.SDD.SPECIFY
+          PLAN:
+            description: Write or revise the technical plan and design artifacts.
+            prompt_template: states/sdd/plan.md
+            transitions:
+              PLAN_DRAFTED:
+                target: ACTIVE.SDD.PLAN_REVIEW
+          PLAN_REVIEW:
+            description: Human approval of the plan before tasks.
+            prompt_template: states/sdd/plan_review.md
+            human_gate:
+              type: choice
+              tool: ask_question
+              options:
+                - Approve plan
+                - Request changes
+                - Stop
+            transitions:
+              USER_APPROVED:
+                target: ACTIVE.SDD.TASKS
+              USER_REVISION_REQUESTED:
+                target: ACTIVE.SDD.PLAN
+          TASKS:
+            description: Break the plan into ordered, traceable tasks.
+            prompt_template: states/sdd/tasks.md
+            transitions:
+              TASKS_READY:
+                target: ACTIVE.SDD.ANALYZE
+          ANALYZE:
+            description: Read-only cross-artifact consistency analysis.
+            prompt_template: states/sdd/analyze.md
+            transitions:
+              ANALYSIS_PASSED:
+                target: ACTIVE.SDD.IMPLEMENT
+              ANALYZE_SKIPPED:
+                target: ACTIVE.SDD.IMPLEMENT
+                guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+              CRITICAL_ISSUES:
+                target: BLOCKED
+          IMPLEMENT:
+            description: Execute tasks phase by phase.
+            prompt_template: states/sdd/implement.md
+            transitions:
+              IMPLEMENTED:
+                target: ACTIVE.SDD.CONVERGE
+              IMPLEMENT_BLOCKED:
+                target: BLOCKED
+          CONVERGE:
+            description: Compare code with the artifacts and append remaining work.
+            prompt_template: states/sdd/converge.md
+            transitions:
+              CONVERGED:
+                target: DONE
+              CONVERGE_SKIPPED:
+                target: DONE
+                guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+              GAPS_APPENDED:
+                target: ACTIVE.SDD.IMPLEMENT
+                guard: "((prev, next) => Boolean(next) && next.converge_round === ((prev && Number(prev.converge_round)) || 0) + 1 && next.converge_round <= 3)(context.sdd_record, payload.contextUpdates && payload.contextUpdates.sdd_record)"
+              GAPS_REMAIN:
+                target: BLOCKED
+                guard: "Boolean(context.sdd_record) && Number(context.sdd_record.converge_round) >= 3"
+      BUGFIX:
+        description: Assess, approve, fix, and test a reported bug.
+        initial_substate: ASSESS
+        substates:
+          ASSESS:
+            description: Reproduce and diagnose the bug without code changes.
+            prompt_template: states/bugfix/assess.md
+            transitions:
+              ASSESSED:
+                target: ACTIVE.BUGFIX.ASSESSMENT_REVIEW
+              ASSESS_BLOCKED:
+                target: BLOCKED
+          ASSESSMENT_REVIEW:
+            description: Human approval of the diagnosis before any code change.
+            prompt_template: states/bugfix/assessment_review.md
+            human_gate:
+              type: choice
+              tool: ask_question
+              options:
+                - Approve assessment
+                - Request changes
+                - Stop
+            transitions:
+              USER_APPROVED:
+                target: ACTIVE.BUGFIX.FIX
+              USER_REVISION_REQUESTED:
+                target: ACTIVE.BUGFIX.ASSESS
+          FIX:
+            description: Apply the smallest fix for the approved root cause.
+            prompt_template: states/bugfix/fix.md
+            transitions:
+              FIXED:
+                target: ACTIVE.BUGFIX.TEST
+                guard: "((prev, next) => Boolean(next) && next.fix_attempt === ((prev && Number(prev.fix_attempt)) || 0) + 1 && next.fix_attempt <= 3)(context.bug_record, payload.contextUpdates && payload.contextUpdates.bug_record)"
+              FIX_BLOCKED:
+                target: BLOCKED
+          TEST:
+            description: Prove the fix with a regression test and the relevant suite.
+            prompt_template: states/bugfix/test.md
+            transitions:
+              TEST_PASSED:
+                target: DONE
+              TEST_FAILED:
+                target: ACTIVE.BUGFIX.FIX
+                guard: "Boolean(context.bug_record) && Number(context.bug_record.fix_attempt) < 3 && typeof payload.failure_evidence === 'string' && payload.failure_evidence.trim().length > 0"
+              FIX_LIMIT_REACHED:
+                target: BLOCKED
+                guard: "Boolean(context.bug_record) && Number(context.bug_record.fix_attempt) >= 3"
+      ASSESS:
+        description: Decide with evidence whether an idea deserves investment.
+        initial_substate: INTAKE
+        substates:
+          INTAKE:
+            description: Capture the raw idea and its context.
+            prompt_template: states/assess/intake.md
+            transitions:
+              INTAKE_READY:
+                target: ACTIVE.ASSESS.RESEARCH
+          RESEARCH:
+            description: Gather evidence about the problem and alternatives.
+            prompt_template: states/assess/research.md
+            transitions:
+              RESEARCHED:
+                target: ACTIVE.ASSESS.DEFINE
+          DEFINE:
+            description: Define the problem, users, and outcomes.
+            prompt_template: states/assess/define.md
+            transitions:
+              DEFINED:
+                target: ACTIVE.ASSESS.SHAPE
+          SHAPE:
+            description: Shape a bounded candidate solution.
+            prompt_template: states/assess/shape.md
+            transitions:
+              SHAPED:
+                target: ACTIVE.ASSESS.DECIDE
+          DECIDE:
+            description: Write an evidence-backed go, clarify, or stop verdict.
+            prompt_template: states/assess/decide.md
+            transitions:
+              VERDICT_READY:
+                target: ACTIVE.ASSESS.VERDICT_REVIEW
+                guard: "(r => Boolean(r) && ['go','clarify','stop'].includes(r.verdict))((payload.contextUpdates && payload.contextUpdates.assess_record) || context.assess_record)"
+          VERDICT_REVIEW:
+            description: Human review of the verdict.
+            prompt_template: states/assess/verdict_review.md
+            human_gate:
+              type: choice
+              tool: ask_question
+              options:
+                - Accept verdict
+                - Request changes
+                - Stop
+            transitions:
+              GO_ACCEPTED:
+                target: ACTIVE.ASSESS.HANDOFF_OFFER
+                guard: "Boolean(context.assess_record) && context.assess_record.verdict === 'go'"
+              VERDICT_ACCEPTED:
+                target: DONE
+                guard: "Boolean(context.assess_record) && context.assess_record.verdict !== 'go'"
+              USER_REVISION_REQUESTED:
+                target: ACTIVE.ASSESS.DECIDE
+          HANDOFF_OFFER:
+            description: Offer to continue into specification in this run.
+            prompt_template: states/assess/handoff_offer.md
+            human_gate:
+              type: choice
+              tool: ask_question
+              options:
+                - Continue to specification
+                - Finish here
+            transitions:
+              HANDOFF_ACCEPTED:
+                target: ACTIVE.SDD.SPECIFY
+                guard: "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+              HANDOFF_DECLINED:
+                target: DONE
+  DONE:
+    description: Report the completed process and its artifacts.
+    prompt_template: states/done.md
+  BLOCKED:
+    description: Report what stopped the work and the evidence the user needs.
+    prompt_template: states/blocked.md
+  CANCELLED:
+    description: Confirm the user stopped the run.
+    prompt_template: states/cancelled.md
+  ERROR:
+    description: Report runtime setup failure or an unrecoverable error.
+    prompt_template: states/error.md

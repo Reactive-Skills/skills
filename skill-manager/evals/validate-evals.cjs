@@ -256,6 +256,10 @@ function evaluate({ spec, records, root, mode = 'structure', checkpoint, baselin
     for (const assertion of scenario.assertions.filter(a => a.critical && !(a.runtime_only && record.arm === 'no-skill'))) {
       if (record.assertions.find(a => a.id === assertion.id).status !== 'PASS') failures.push(`${record.id}: critical assertion ${assertion.id} failed`);
     }
+    // Paired regression: an assertion that passed in the matching baseline trial must still pass, critical or not.
+    for (const before of previous.assertions.filter(a => a.status === 'PASS')) {
+      if (record.assertions.find(a => a.id === before.id)?.status !== 'PASS') failures.push(`${record.id}: assertion ${before.id} regressed from ${previous.id}`);
+    }
   }
   for (const profile of spec.coverage.profiles) for (const arm of arms) {
     const success = checkpointName => records.filter(r => r.checkpoint === checkpointName && r.profile_id === profile.id && r.arm === arm && r.status === 'PASS').length;
