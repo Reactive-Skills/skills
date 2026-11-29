@@ -4,6 +4,20 @@ A single reactive skill for users who know their next research task and users wh
 It routes into a small relevant section of Creswell and Creswell's research design framework.
 The hierarchical state machine keeps the active prompt focused on the current question.
 
+## Quick Start
+
+Tell your agent:
+
+```text
+Help me explore, plan, or review my research design with the research-design-planner reactive skill.
+```
+
+The command your agent runs:
+
+```bash
+npx -y @reactive-skills/axi invoke research-design-planner
+```
+
 ## What it helps with
 
 - Explore a topic and shape a research problem.
@@ -22,6 +36,12 @@ Explicit user choices remain deterministic.
 Semantic recommendations use bounded categorical choices with an `other` option.
 The minimum confidence for a recommendation is 0.7.
 Low confidence, invalid choice shapes, or judgment errors route to clarification.
+Recommendations require runtime 0.20.0 with `judgment.context_paths` and `judgment.payload_selection`.
+Each recommendation sends only its declared study-context fields and excludes the signal payload.
+Runtime 0.20.0 refuses a recommendation locally only when a required context path is absent.
+A present `null`, empty string, or empty array still reaches the model, including the manifest's `null` and `[]` defaults.
+Record core evidence before submitting a recommendation, or request clarification.
+See the decision prompts and `skill.yaml` for the per-decision allowlists.
 Generation states are separate from decision states.
 The skill stores only relevant, non-identifying study context.
 

@@ -12,7 +12,7 @@ let runtimeEntry;
 let runtimePromise;
 function runtime() {
   if (!runtimePromise) {
-    runtimeEntry = process.env.SPECFLOW_RUNTIME;
+    runtimeEntry = process.env.SPECFLOW_RUNTIME || process.env.REACTIVE_RUNTIME_MODULE;
     if (runtimeEntry) runtimeEntry = path.resolve(runtimeEntry);
     else {
       try {

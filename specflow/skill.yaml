@@ -1,6 +1,6 @@
 schema_version: 2.1.0
 name: specflow
-version: 0.1.0
+version: 1.0.0
 description: >-
   Reactive spec-driven development workflow inspired by github/spec-kit with three
   processes: build a feature from a specification, fix a bug with an approved
