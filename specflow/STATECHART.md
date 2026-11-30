@@ -19,7 +19,7 @@ stateDiagram-v2
             CONSTITUTION --> SPECIFY : CONSTITUTION_READY
             CONSTITUTION --> SPECIFY : CONSTITUTION_SKIPPED [reason]
             SPECIFY --> CLARIFY : SPEC_DRAFTED
-            CLARIFY --> CHECKLIST : CLARIFIED
+            CLARIFY --> CHECKLIST : CLARIFIED [coverage converged]
             CLARIFY --> CHECKLIST : CLARIFY_SKIPPED [reason]
             CHECKLIST --> SPEC_REVIEW : CHECKLIST_READY
             CHECKLIST --> SPEC_REVIEW : CHECKLIST_SKIPPED [reason]

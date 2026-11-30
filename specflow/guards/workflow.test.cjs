@@ -51,6 +51,8 @@ async function signal(engine, name, payload, state) {
 }
 
 const request = process => ({ contextUpdates: { request: { process, description: 'Add offline mode', slug: 'offline-mode' } } });
+const coverage = (overrides = {}) => [{ area: 'scope', impact: 'high', status: 'clear' }, { area: 'scale', impact: 'medium', status: 'partial' }, { ...overrides }].filter(i => i.area);
+const clarified = (clarify = { coverage: coverage(), stop_reason: 'converged', questions_asked: 7 }) => ({ contextUpdates: { sdd_record: { feature_dir: 'specs/001-offline-mode', clarifications: [], clarify } } });
 const S = 'ACTIVE.SDD.', B = 'ACTIVE.BUGFIX.', A = 'ACTIVE.ASSESS.';
 
 async function routed(t, process, selected, state) {
@@ -104,12 +106,40 @@ test('handoff refuses an invalid request', async t => {
   await signal(engine, 'HANDOFF_ACCEPTED', request('sdd'), S + 'SPECIFY');
 });
 
+test('CLARIFIED needs a stop reason and every high-impact area settled', async t => {
+  const engine = await routed(t, 'sdd', 'SDD_SELECTED', S + 'CONSTITUTION');
+  await signal(engine, 'CONSTITUTION_READY', {}, S + 'SPECIFY');
+  await signal(engine, 'SPEC_DRAFTED', {}, S + 'CLARIFY');
+  const refused = [
+    {},
+    clarified({ coverage: coverage(), questions_asked: 3 }),
+    clarified({ coverage: coverage(), stop_reason: 'question_limit', questions_asked: 5 }),
+    clarified({ coverage: [], stop_reason: 'converged', questions_asked: 0 }),
+    clarified({ coverage: coverage({ area: 'security', impact: 'high', status: 'partial' }), stop_reason: 'converged', questions_asked: 4 }),
+    clarified({ coverage: coverage({ area: 'security', impact: 'high', status: 'deferred', reason: ' ' }), stop_reason: 'user_done', questions_asked: 4 }),
+    clarified({ coverage: coverage({ area: 'security', impact: 'urgent', status: 'clear' }), stop_reason: 'converged', questions_asked: 4 }),
+  ];
+  for (const payload of refused) {
+    assert.equal((await signal(engine, 'CLARIFIED', payload, S + 'CLARIFY')).transitioned, false, JSON.stringify(payload));
+  }
+  await signal(engine, 'CLARIFIED', clarified({ coverage: coverage({ area: 'security', impact: 'high', status: 'deferred', reason: 'user ended clarification' }), stop_reason: 'user_done', questions_asked: 12 }), S + 'CHECKLIST');
+});
+
+for (const stop_reason of ['converged', 'diminishing_returns']) {
+  test(`CLARIFIED accepts ${stop_reason} with medium and low areas still open`, async t => {
+    const engine = await routed(t, 'sdd', 'SDD_SELECTED', S + 'CONSTITUTION');
+    await signal(engine, 'CONSTITUTION_READY', {}, S + 'SPECIFY');
+    await signal(engine, 'SPEC_DRAFTED', {}, S + 'CLARIFY');
+    await signal(engine, 'CLARIFIED', clarified({ coverage: coverage({ area: 'terminology', impact: 'low', status: 'missing' }), stop_reason, questions_asked: 9 }), S + 'CHECKLIST');
+  });
+}
+
 test('spec-driven development runs through both review gates to DONE', async t => {
   const engine = await routed(t, 'sdd', 'SDD_SELECTED', S + 'CONSTITUTION');
   assert.equal((await signal(engine, 'CONSTITUTION_SKIPPED', {}, S + 'CONSTITUTION')).transitioned, false, 'skip needs a reason');
   await signal(engine, 'CONSTITUTION_SKIPPED', { reason: 'Constitution exists' }, S + 'SPECIFY');
   await signal(engine, 'SPEC_DRAFTED', { contextUpdates: { sdd_record: { feature_dir: 'specs/001-offline-mode' } } }, S + 'CLARIFY');
-  await signal(engine, 'CLARIFIED', {}, S + 'CHECKLIST');
+  await signal(engine, 'CLARIFIED', clarified(), S + 'CHECKLIST');
   await signal(engine, 'CHECKLIST_READY', {}, S + 'SPEC_REVIEW');
   await signal(engine, 'USER_REVISION_REQUESTED', { feedback: 'Narrow scope' }, S + 'SPECIFY');
   await signal(engine, 'SPEC_DRAFTED', {}, S + 'CLARIFY');
@@ -126,7 +156,7 @@ test('spec-driven development runs through both review gates to DONE', async t =
 
 test('converge returns to implement at most three rounds', async t => {
   const engine = await routed(t, 'sdd', 'SDD_SELECTED', S + 'CONSTITUTION');
-  for (const [name, payload, state] of [['CONSTITUTION_READY', {}, S + 'SPECIFY'], ['SPEC_DRAFTED', {}, S + 'CLARIFY'], ['CLARIFIED', {}, S + 'CHECKLIST'], ['CHECKLIST_READY', {}, S + 'SPEC_REVIEW'], ['USER_APPROVED', {}, S + 'PLAN'], ['PLAN_DRAFTED', {}, S + 'PLAN_REVIEW'], ['USER_APPROVED', {}, S + 'TASKS'], ['TASKS_READY', {}, S + 'ANALYZE'], ['ANALYZE_SKIPPED', { reason: 'Small change' }, S + 'IMPLEMENT'], ['IMPLEMENTED', {}, S + 'CONVERGE']]) {
+  for (const [name, payload, state] of [['CONSTITUTION_READY', {}, S + 'SPECIFY'], ['SPEC_DRAFTED', {}, S + 'CLARIFY'], ['CLARIFIED', clarified(), S + 'CHECKLIST'], ['CHECKLIST_READY', {}, S + 'SPEC_REVIEW'], ['USER_APPROVED', {}, S + 'PLAN'], ['PLAN_DRAFTED', {}, S + 'PLAN_REVIEW'], ['USER_APPROVED', {}, S + 'TASKS'], ['TASKS_READY', {}, S + 'ANALYZE'], ['ANALYZE_SKIPPED', { reason: 'Small change' }, S + 'IMPLEMENT'], ['IMPLEMENTED', {}, S + 'CONVERGE']]) {
     await signal(engine, name, payload, state);
   }
   assert.equal((await signal(engine, 'GAPS_REMAIN', {}, S + 'CONVERGE')).transitioned, false, 'no rounds used yet');
@@ -142,7 +172,7 @@ test('converge returns to implement at most three rounds', async t => {
 test('analysis with critical issues blocks the run', async t => {
   const engine = await routed(t, 'sdd', 'SDD_SELECTED', S + 'CONSTITUTION');
   for (const [name, state] of [['CONSTITUTION_READY', S + 'SPECIFY'], ['SPEC_DRAFTED', S + 'CLARIFY'], ['CLARIFIED', S + 'CHECKLIST'], ['CHECKLIST_READY', S + 'SPEC_REVIEW'], ['USER_APPROVED', S + 'PLAN'], ['PLAN_DRAFTED', S + 'PLAN_REVIEW'], ['USER_APPROVED', S + 'TASKS'], ['TASKS_READY', S + 'ANALYZE']]) {
-    await signal(engine, name, {}, state);
+    await signal(engine, name, name === 'CLARIFIED' ? clarified() : {}, state);
   }
   await signal(engine, 'CRITICAL_ISSUES', { findings: ['C1'] }, 'BLOCKED');
 });

@@ -1,6 +1,6 @@
 schema_version: 2.1.0
 name: specflow
-version: 1.0.0
+version: 1.1.0
 description: >-
   Reactive spec-driven development workflow inspired by github/spec-kit with three
   processes: build a feature from a specification, fix a bug with an approved
@@ -79,6 +79,8 @@ states:
             transitions:
               CLARIFIED:
                 target: ACTIVE.SDD.CHECKLIST
+                # Clarification ends by convergence, not a question count: every high-impact area must be clear or deferred with a reason.
+                guard: "(r => Boolean(r) && Boolean(r.clarify) && ['converged','diminishing_returns','user_done'].includes(r.clarify.stop_reason) && Array.isArray(r.clarify.coverage) && r.clarify.coverage.length > 0 && r.clarify.coverage.every(i => Boolean(i) && typeof i.area === 'string' && i.area.trim().length > 0 && ['high','medium','low'].includes(i.impact) && ['clear','partial','missing','deferred'].includes(i.status) && (i.impact !== 'high' || i.status === 'clear' || (i.status === 'deferred' && typeof i.reason === 'string' && i.reason.trim().length > 0))))((payload.contextUpdates && payload.contextUpdates.sdd_record) || context.sdd_record)"
               CLARIFY_SKIPPED:
                 target: ACTIVE.SDD.CHECKLIST
                 guard: "typeof payload.reason === 'string' && payload.reason.trim().length > 0"

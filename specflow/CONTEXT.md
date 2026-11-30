@@ -26,7 +26,7 @@ specflow never calls spec-kit or its commands.
 | Key | Set by | Contents |
 | --- | --- | --- |
 | `request` | ROUTING, HANDOFF_OFFER | `process`, `description`, `slug` |
-| `sdd_record` | SDD states | `feature_dir`, `constitution_path`, `skips`, `clarifications`, `checklists`, `analysis`, `converge_round` |
+| `sdd_record` | SDD states | `feature_dir`, `constitution_path`, `skips`, `clarifications`, `checklists`, `analysis`, `converge_round`, `clarify` (`coverage`, `stop_reason`, `questions_asked`) |
 | `bug_record` | BUGFIX states | `dir`, `report`, `repro_steps`, `root_cause`, `scope`, `fix_attempt`, `last_failure_evidence` |
 | `assess_record` | ASSESS states | `dir`, `verdict`, `rationale` |
 
@@ -36,6 +36,8 @@ Signals send whole records in `contextUpdates`; a record replaces the stored one
 
 - Routing and handoff need a kebab-case `slug` and a non-empty `description`.
 - Skip signals need a non-empty `payload.reason`.
+- `CLARIFIED` needs `sdd_record.clarify` with a stop reason of `converged`, `diminishing_returns`, or `user_done`, a non-empty coverage table, and every high-impact area `clear` or `deferred` with a reason.
+  CLARIFY has no fixed question limit; it checks in with the user every 5 questions.
 - `FIXED` needs `fix_attempt` one higher than the stored value and at most 3.
 - `TEST_FAILED` needs a stored `fix_attempt` below 3 and non-empty `payload.failure_evidence`; `FIX_LIMIT_REACHED` needs it at 3.
 - `GAPS_APPENDED` needs `converge_round` one higher than the stored value and at most 3; `GAPS_REMAIN` needs it at 3.
