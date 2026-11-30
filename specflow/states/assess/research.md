@@ -12,7 +12,7 @@ Research cites evidence; it does not decide or design.
 
 ## Context
 Reads context.request.slug and assessments/<slug>/intake.md.
-May read the repository, earlier specs/ and assessments/ entries, and allowed URLs.
+May read the repository, earlier specs (under the project specs root, usually `specs/` or `docs/specs/`) and assessments/ entries, and allowed URLs.
 Writes assessments/<slug>/research.md.
 
 ## Actions

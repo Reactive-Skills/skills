@@ -13,7 +13,7 @@ Close the gap between the artifacts and the code.
 ## Context
 
 Reads `context.sdd_record` and `<feature_dir>/spec.md`, `plan.md`, and `tasks.md`, plus `sdd_record.constitution_path` unless it is an unfilled template.
-Start from `context.sdd_record`, or from `{feature_dir: null, constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
+Start from `context.sdd_record`, or from `{feature_dir: null, specs_root: "specs", constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
 Treat a missing `converge_round` as 0.
 Writes only an appended section at the end of `tasks.md`.
 

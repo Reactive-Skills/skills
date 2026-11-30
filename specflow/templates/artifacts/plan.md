@@ -1,8 +1,8 @@
 # Implementation Plan: [FEATURE]
 
-**Feature Directory**: `specs/[NNN-slug]` | **Date**: [DATE] | **Spec**: [link]
+**Feature Directory**: `[SPECS_ROOT]/[NNN-slug]` | **Date**: [DATE] | **Spec**: [link]
 
-**Input**: Feature specification from `specs/[NNN-slug]/spec.md`
+**Input**: Feature specification from `[SPECS_ROOT]/[NNN-slug]/spec.md`
 
 **Note**: This template is filled in by the PLAN state.
 
@@ -47,7 +47,7 @@
 ### Documentation (this feature)
 
 ```text
-specs/[NNN-slug]/
+[SPECS_ROOT]/[NNN-slug]/
 ├── plan.md              # This file (PLAN state output)
 ├── research.md          # Phase 0 output (PLAN state)
 ├── data-model.md        # Phase 1 output (PLAN state)

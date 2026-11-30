@@ -13,7 +13,7 @@ Ask as many questions as a correct spec needs, one at a time, always the most va
 ## Context
 
 Reads `context.sdd_record` and `<feature_dir>/spec.md`.
-Start from `context.sdd_record`, or from `{feature_dir: null, constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
+Start from `context.sdd_record`, or from `{feature_dir: null, specs_root: "specs", constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
 Reads `sdd_record.constitution_path` if it exists.
 Writes `<feature_dir>/spec.md` only.
 

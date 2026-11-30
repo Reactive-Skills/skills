@@ -41,7 +41,7 @@ Stopping at any state ends the run CANCELLED.
 ## Artifacts
 
 specflow writes into the user's project:
-- `specs/constitution.md` and `specs/<NNN-slug>/` for development.
+- `<specs_root>/constitution.md` and `<specs_root>/<NNN-slug>/` for development; `specs_root` defaults to `specs` (or an existing `docs/specs`, or the root the project names).
 - `bugs/<slug>/` for bug fixing.
 - `assessments/<slug>/` for idea assessment.
 

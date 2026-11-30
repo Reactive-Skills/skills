@@ -1,6 +1,6 @@
 # Feature Specification: [FEATURE NAME]
 
-**Feature Directory**: `specs/[NNN-slug]`
+**Feature Directory**: `[SPECS_ROOT]/[NNN-slug]`
 
 **Created**: [DATE]
 

@@ -21,7 +21,8 @@ npx skills add Reactive-Skills/skills --skill specflow
 specflow is a reactive state machine; see [STATECHART.md](STATECHART.md).
 ROUTING picks one process and a slug.
 
-**Spec-driven development** writes `specs/<NNN-slug>/`.
+**Spec-driven development** writes `<specs_root>/<NNN-slug>/`.
+The specs root is `specs` unless the project says otherwise or already has a `docs/specs` folder; CONSTITUTION resolves it once and records it as `sdd_record.specs_root`.
 Specify, plan, tasks, and implement are required.
 Constitution, clarify, checklist, analyze, and converge can be skipped with a recorded reason.
 You approve the spec and the plan before any code is written.

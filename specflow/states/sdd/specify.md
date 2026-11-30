@@ -1,6 +1,6 @@
 ---
 name: specflow
-description: Draft or revise the feature specification at specs/<NNN-slug>/spec.md.
+description: Draft or revise the feature specification at <specs_root>/<NNN-slug>/spec.md.
 type: reactive
 ---
 
@@ -13,16 +13,16 @@ Turn the feature description into a testable specification.
 ## Context
 
 Reads `context.request` (`description`, `slug`), `context.sdd_record`, and any revision `feedback` from SPEC_REVIEW.
-Start from `context.sdd_record`, or from `{feature_dir: null, constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
+Start from `context.sdd_record`, or from `{feature_dir: null, specs_root: "specs", constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
 Reads `sdd_record.constitution_path` if it exists.
 Uses `templates/artifacts/spec.md` as the structure.
-Writes `specs/<NNN-slug>/spec.md`.
+Writes `<specs_root>/<NNN-slug>/spec.md`, where `<specs_root>` is `sdd_record.specs_root` (`specs` when absent).
 
 ## Actions
 
 1. If `sdd_record.feature_dir` is set and its `spec.md` exists, this is a re-entry: revise that spec to address the feedback and skip to step 9.
-2. Otherwise list directories in `specs/` matching `^\d{3}-`, take the highest number plus one (or `001` when none exist), and zero-pad it to three digits.
-3. Create `specs/<NNN-slug>/` using `context.request.slug`, and start `spec.md` from the template.
+2. Otherwise list directories in `<specs_root>/` matching `^\d{3}-`, take the highest number plus one (or `001` when none exist), and zero-pad it to three digits.
+3. Create `<specs_root>/<NNN-slug>/` using `context.request.slug`, and start `spec.md` from the template.
 4. Fail with a reason if the description is empty or no user flow can be determined.
 5. Extract actors, actions, data, and constraints from the description.
 6. Write prioritized user stories (P1, P2, ...) that are each independently testable, with Given/When/Then acceptance scenarios and edge cases.
@@ -52,6 +52,6 @@ Do not ask the clarification questions here; the CLARIFY state does that.
 ## Signals
 
 - `SPEC_DRAFTED`: the spec passes the gate.
-  contextUpdates: `{sdd_record}` with `feature_dir: "specs/<NNN-slug>"`.
+  contextUpdates: `{sdd_record}` with `feature_dir: "<specs_root>/<NNN-slug>"` and `specs_root` unchanged.
 - `CANCEL`: the user stops the work.
 - `FAILED`: unrecoverable failure, payload `{reason}`.
