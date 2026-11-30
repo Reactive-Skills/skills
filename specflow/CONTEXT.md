@@ -26,7 +26,7 @@ specflow never calls spec-kit or its commands.
 | Key | Set by | Contents |
 | --- | --- | --- |
 | `request` | ROUTING, HANDOFF_OFFER | `process`, `description`, `slug` |
-| `sdd_record` | SDD states | `feature_dir`, `constitution_path`, `skips`, `clarifications`, `checklists`, `analysis`, `converge_round`, `clarify` (`coverage`, `stop_reason`, `questions_asked`) |
+| `sdd_record` | SDD states | `feature_dir`, `specs_root`, `constitution_path`, `skips`, `clarifications`, `checklists`, `analysis`, `converge_round`, `clarify` (`coverage`, `stop_reason`, `questions_asked`) |
 | `bug_record` | BUGFIX states | `dir`, `report`, `repro_steps`, `root_cause`, `scope`, `fix_attempt`, `last_failure_evidence` |
 | `assess_record` | ASSESS states | `dir`, `verdict`, `rationale` |
 

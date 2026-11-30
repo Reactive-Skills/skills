@@ -1,6 +1,6 @@
 # Tasks: [FEATURE NAME]
 
-**Input**: Design documents from `specs/[NNN-slug]/`
+**Input**: Design documents from `[SPECS_ROOT]/[NNN-slug]/`
 
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 

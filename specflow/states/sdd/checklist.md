@@ -1,6 +1,6 @@
 ---
 name: specflow
-description: Generate requirement-quality checklists ("unit tests for requirements") under specs/<NNN-slug>/checklists/.
+description: Generate requirement-quality checklists ("unit tests for requirements") under <feature_dir>/checklists/.
 type: reactive
 ---
 
@@ -13,7 +13,7 @@ Write checklists that test the quality of the requirements, not whether code wor
 ## Context
 
 Reads `context.sdd_record`, `<feature_dir>/spec.md`, and `plan.md` or `tasks.md` if present.
-Start from `context.sdd_record`, or from `{feature_dir: null, constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
+Start from `context.sdd_record`, or from `{feature_dir: null, specs_root: "specs", constitution_path: "specs/constitution.md", skips: [], clarifications: [], checklists: [], analysis: {critical: 0, high: 0, medium: 0, low: 0}, converge_round: 0}` if it is absent, and always send the whole updated record.
 Reads `sdd_record.constitution_path` if it exists.
 Uses `templates/artifacts/checklist.md` as the structure.
 Writes `<feature_dir>/checklists/<domain>.md`.
@@ -48,7 +48,7 @@ Leave every new item unchecked, because the reviewer owns the markers.
 ## Signals
 
 - `CHECKLIST_READY`: at least one checklist was written.
-  contextUpdates: `{sdd_record}` with each written path (for example `"specs/001-slug/checklists/ux.md"`) added to `checklists` without duplicates.
+  contextUpdates: `{sdd_record}` with each written path (for example `"<feature_dir>/checklists/ux.md"`) added to `checklists` without duplicates.
 - `CHECKLIST_SKIPPED`: the user declined checklists or the request said to skip them.
   payload: `{reason: "<non-empty>"}`.
   contextUpdates: `{sdd_record}` with `{state: "CHECKLIST", reason}` appended to `skips`.

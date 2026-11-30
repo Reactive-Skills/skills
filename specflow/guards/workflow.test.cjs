@@ -244,3 +244,23 @@ for (const [process, selected, state] of [['sdd', 'SDD_SELECTED', S + 'CONSTITUT
     await signal(other, 'FAILED', { reason: 'disk full' }, 'ERROR');
   });
 }
+
+test('state prompts and templates take the specs root from sdd_record instead of hardcoding specs/', () => {
+  const files = [];
+  const walk = dir => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (full.endsWith('.md')) files.push(full);
+    }
+  };
+  walk(path.join(skillDir, 'states'));
+  walk(path.join(skillDir, 'templates'));
+  const allowed = line => line.includes('specs_root: "specs"') || line.includes('usually `specs/`');
+  const offenders = files.flatMap(file =>
+    fs.readFileSync(file, 'utf8').split(/\r?\n/)
+      .map((line, index) => ({ line, at: `${path.relative(skillDir, file)}:${index + 1}` }))
+      .filter(({ line }) => /\bspecs\//.test(line) && !allowed(line))
+      .map(({ at }) => at));
+  assert.deepEqual(offenders, []);
+});

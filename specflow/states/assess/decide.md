@@ -23,7 +23,7 @@ Writes assessments/<slug>/decision.md and context.assess_record.
    - Evidence strength (research).
    - Value versus cost of inaction (definition).
    - Feasibility and appetite fit (shape).
-   - Strategic fit with specs/constitution.md, when it exists.
+   - Strategic fit with the project constitution (`constitution.md` under its specs root, usually `specs/` or `docs/specs/`), when it exists.
    - Risk posture, where strong means key risks are identified and credibly mitigated.
 3. Choose the verdict:
    - go: problem validity and evidence strength are both adequate or better, and shape.md recommends an option.
