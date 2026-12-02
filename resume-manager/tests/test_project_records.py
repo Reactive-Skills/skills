@@ -84,7 +84,7 @@ class ProjectRecordContractTests(unittest.TestCase):
 
     def test_drafting_and_review_enforce_verified_metrics(self):
         drafting = read("states/drafting.md")
-        review = read("states/authenticity_review.md")
+        review = read("states/quality_review.md")
         self.assertIn("verified: yes", drafting)
         self.assertIn("non-claim", drafting)
         self.assertIn("verified: yes", review)

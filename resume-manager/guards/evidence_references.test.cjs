@@ -124,7 +124,7 @@ test('requires runtime 0.20.0 and both evidence capabilities', async t => {
   }
 });
 
-test('letter references and inline resume review preserve voice, timeline and authenticity decisions', async t => {
+test('letter references preserve voice and timeline decisions', async t => {
   const api = await runtime;
   const observed = [];
   let probability = 1;
@@ -139,7 +139,7 @@ test('letter references and inline resume review preserve voice, timeline and au
     }
   });
   t.after(() => api.JudgmentEngine.reset());
-  for (const state of ['DRAFTING', 'AUTHENTICITY_REVIEW']) {
+  for (const state of ['DRAFTING']) {
     const drafting = state === 'DRAFTING';
     const signal = drafting ? 'MATERIALS_DRAFTED' : 'RESUME_AUTHENTIC';
     const key = drafting ? 'cover_letter_text' : 'resume_text';
@@ -148,7 +148,7 @@ test('letter references and inline resume review preserve voice, timeline and au
       for (const valid of [false, true]) await t.test(`${state} ${mode} counts ${valid}`, async t => {
         const f = await fixture(t, state);
         const payload = drafting ? { timeline_reconciled: true, unresolved_gap_count: valid ? 0 : 1, voice_register: 'plain' }
-          : { authenticity_flag_count: valid ? 0 : 1, unverified_metric_count: 0 };
+          : { rule_flag_count: valid ? 0 : 1, unverified_metric_count: 0 };
         probability = 0.75;
         let result;
         if (mode === 'inline') result = await f.engine.handleSignal(signal, { ...payload, [key]: text });
@@ -158,7 +158,7 @@ test('letter references and inline resume review preserve voice, timeline and au
           ({ result } = await api.submitEvidenceSignal(f.engine, signal, payload, { ['/' + key]: binding }));
         }
         assert.equal(result.transitioned, valid);
-        assert.equal(f.engine.getCurrentState(), valid ? (drafting ? 'AUTHENTICITY_REVIEW' : 'EXPORTING') : state);
+        assert.equal(f.engine.getCurrentState(), valid ? (drafting ? 'QUALITY_REVIEW' : 'EXPORTING') : state);
         assert.deepEqual(observed.at(-1), { selected: drafting ? { cover_letter_text: text, voice_register: 'plain' } : { resume_text: text }, includePayload: false });
         if (valid) {
           f.reopen();
@@ -171,7 +171,7 @@ test('letter references and inline resume review preserve voice, timeline and au
         const f = await fixture(t, state);
         probability = 0.74;
         const payload = drafting ? { timeline_reconciled: true, unresolved_gap_count: 0, voice_register: 'plain' }
-          : { authenticity_flag_count: 0, unverified_metric_count: 0 };
+          : { rule_flag_count: 0, unverified_metric_count: 0 };
         if (mode === 'inline') await f.engine.handleSignal(signal, { ...payload, [key]: text });
         else {
           let binding = f.text('review.md', text);
@@ -197,8 +197,9 @@ test('letter references and inline resume review preserve missing-count, chronol
   for (const [state, signal, key, payload] of [
     ['DRAFTING', 'MATERIALS_DRAFTED', 'cover_letter_text', { timeline_reconciled: false, unresolved_gap_count: 0 }],
     ['DRAFTING', 'MATERIALS_DRAFTED', 'cover_letter_text', { timeline_reconciled: true }],
-    ['AUTHENTICITY_REVIEW', 'RESUME_AUTHENTIC', 'resume_text', { authenticity_flag_count: 0, unverified_metric_count: 1 }],
-    ['AUTHENTICITY_REVIEW', 'RESUME_AUTHENTIC', 'resume_text', {}]
+    ['QUALITY_REVIEW', 'RESUME_PASSED', 'resume_text', { rule_flag_count: 0, unverified_metric_count: 1, quality_warning_count: 0 }],
+    ['QUALITY_REVIEW', 'RESUME_PASSED', 'resume_text', { rule_flag_count: 1, unverified_metric_count: 0, quality_warning_count: 0 }],
+    ['QUALITY_REVIEW', 'RESUME_PASSED', 'resume_text', {}]
   ]) {
     const f = await fixture(t, state);
     const result = state === 'DRAFTING'
@@ -207,6 +208,25 @@ test('letter references and inline resume review preserve missing-count, chronol
     assert.equal(result.transitioned, false, JSON.stringify({state, payload, result}));
     assert.equal(f.engine.getCurrentState(), state);
   }
+});
+
+test('quality warnings never block export and no judgment runs on the resume', async t => {
+  const api = await runtime;
+  let calls = 0;
+  api.JudgmentEngine.registerAdapter({ id: 'jev', supports: () => true,
+    isConfigured: () => true, isAvailable: async () => true,
+    evaluate: async () => { calls++; return { verdict: false, passed: false, probability: 0,
+      confidence: 1, adapterName: 'jev', latencyMs: 0 }; }
+  });
+  t.after(() => api.JudgmentEngine.reset());
+  for (const warnings of [0, 5]) {
+    const f = await fixture(t, 'QUALITY_REVIEW');
+    const result = await f.engine.handleSignal('RESUME_PASSED',
+      { rule_flag_count: 0, unverified_metric_count: 0, quality_warning_count: warnings });
+    assert.equal(result.transitioned, true);
+    assert.equal(f.engine.getCurrentState(), 'EXPORTING');
+  }
+  assert.equal(calls, 0);
 });
 
 test('saved letter refuses a missing file and a forged receipt', async t => {
@@ -224,17 +244,17 @@ test('saved letter refuses a missing file and a forged receipt', async t => {
   assert.equal(f.engine.getCurrentState(), 'DRAFTING');
 });
 
-test('inline flagged resume review retains both factual and style-count retry routes', async t => {
+test('flagged resume review retries on rule flags and unverified metrics only', async t => {
   for (const counts of [
-    { authenticity_flag_count: 0, unverified_metric_count: 0 },
-    { authenticity_flag_count: 1, unverified_metric_count: 0 },
-    { authenticity_flag_count: 0, unverified_metric_count: 1 }
+    { rule_flag_count: 0, unverified_metric_count: 0, quality_warning_count: 3 },
+    { rule_flag_count: 1, unverified_metric_count: 0, quality_warning_count: 0 },
+    { rule_flag_count: 0, unverified_metric_count: 1, quality_warning_count: 0 }
   ]) {
-    const f = await fixture(t, 'AUTHENTICITY_REVIEW');
+    const f = await fixture(t, 'QUALITY_REVIEW');
     const result = await f.engine.handleSignal('RESUME_FLAGGED', { ...counts, resume_text: 'Headline and flagged bullets' });
-    const flagged = counts.authenticity_flag_count + counts.unverified_metric_count > 0;
+    const flagged = counts.rule_flag_count + counts.unverified_metric_count > 0;
     assert.equal(result.transitioned, flagged);
-    assert.equal(f.engine.getCurrentState(), flagged ? 'DRAFTING' : 'AUTHENTICITY_REVIEW');
+    assert.equal(f.engine.getCurrentState(), flagged ? 'DRAFTING' : 'QUALITY_REVIEW');
     const transitions = f.engine.getEventStore().query({ type: 'STATE_TRANSITION' });
     assert.equal(transitions.some(e => e.payload.signal === 'RESUME_FLAGGED'), flagged);
   }
@@ -245,7 +265,7 @@ test('measures a saved letter from file write through import, voice check and pr
   const rows = await measurePath(t, { state: 'DRAFTING', signal: 'MATERIALS_DRAFTED', key: 'cover_letter_text',
     payload: { resume_path: 'resume.md', cover_letter_path: 'draft.md', timeline_reconciled: true,
       unresolved_gap_count: 0, timeline_audit_notes: 'reconciled', voice_register: 'plain' },
-    expected: 'AUTHENTICITY_REVIEW', projection: 'snapshot.md' });
+    expected: 'QUALITY_REVIEW', projection: 'snapshot.md' });
   for (const row of rows) {
     assert.match(row.projected, /draft\.md/);
     t.diagnostic(JSON.stringify({ ...row, projected: undefined }));

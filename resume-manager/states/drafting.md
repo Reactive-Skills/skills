@@ -56,12 +56,11 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
 - Emit `MATERIALS_DRAFTED` with `timeline_reconciled: true`, `unresolved_gap_count: 0`, and `timeline_audit_notes` alongside the resume and cover letter paths.
 - If any gap is unresolved, repair the resume or ask the candidate, then repeat the chronology audit before emitting the signal.
 
-## Revision After Authenticity Review
-- Apply this section only when `AUTHENTICITY_REVIEW` sent the resume back: `context.authenticity_flags` or `context.unverified_metrics` has entries, or `context.resume_text` is set.
-- If both lists are empty but `resume_text` is set, the judgment rejected the resume as a whole.
-  Reread `resume.md` against the question in `guards/resume_authenticity_audit.yaml` and rewrite the weakest bullets.
-- Otherwise rewrite only the flagged lines in `resume.md`.
+## Revision After Quality Review
+- Apply this section only when `QUALITY_REVIEW` sent the resume back: `context.rule_flags` or `context.unverified_metrics` has entries.
+- Rewrite only the flagged lines in `resume.md`.
   Leave every other line and `cover_letter.md` unchanged.
+- `context.quality_warnings` is advisory: never rewrite a line only because it has a warning unless the candidate asks for it.
 - Build each rewrite from facts in the verified master profile: the real system, the real action, the real result, and the real method.
 - Give each rewritten bullet a different opening verb from the other bullets in its entry.
 - Remove or replace each metric listed in `unverified_metrics` with the figure the master profile supports.
@@ -69,13 +68,13 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
   Never invent, estimate, or round up a number to clear a flag.
 - If a flag has `repeat` of 1 or more, the same location failed review after a rewrite.
   Stop rewriting it and ask the candidate for the real detail.
-- Leave `authenticity_flags` in context when emitting `MATERIALS_DRAFTED`.
-  `AUTHENTICITY_REVIEW` reads it to detect repeats and clears it when the resume passes.
+- Leave `rule_flags` in context when emitting `MATERIALS_DRAFTED`.
+  `QUALITY_REVIEW` reads it to detect repeats and clears it when the resume passes.
 
 ## Instructions
 1. Use the same resolved `master_profile_path` and selected track under `profiles_dir` used by earlier states; do not search a second agent-specific location.
    Read the Project Records named in `context.selected_projects`.
-2. Draft `resume.md` adhering to all ATS and calibration constraints, or follow `Revision After Authenticity Review` when flags are present.
+2. Draft `resume.md` adhering to all ATS and calibration constraints, or follow `Revision After Quality Review` when flags are present.
 3. Draft `cover_letter.md` adhering to voice rules and intent framing, unless this is a revision pass.
 4. Save both files to the target role directory.
 5. Prefer the saved-letter reference path after the chronology audit passes. Use the selected runtime and same run UUID:
@@ -106,4 +105,4 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
 
 ## Signal
 Emit: `MATERIALS_DRAFTED` (gated by `guards/voice_standards_audit.yaml` predicate contract).
-The resume then goes to `AUTHENTICITY_REVIEW`, which uses `guards/resume_authenticity_audit.yaml`.
+The resume then goes to `QUALITY_REVIEW`, which blocks only on rule violations and unverified metrics and reports quality warnings (`references/resume-quality-checks.md`).

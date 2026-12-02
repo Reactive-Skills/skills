@@ -133,10 +133,10 @@ Defined in [`skill.yaml`](skill.yaml). For the full interactive diagram, see [`S
 
 The customization path can route from `PROFILE_SELECTION` to `FIT_REVIEW` when fit evidence is weak or uncertain.
 The workflow does not auto-reject the role.
-The `DRAFTING` to `AUTHENTICITY_REVIEW` transition requires a completed timeline reconciliation with zero unresolved employment gaps.
+The `DRAFTING` to `QUALITY_REVIEW` transition requires a completed timeline reconciliation with zero unresolved employment gaps.
 The drafting state restores verified roles that resolve omissions and asks the candidate about uncertain dates or intentional omissions instead of inventing explanations.
-The `AUTHENTICITY_REVIEW` to `EXPORTING` transition requires zero flagged tells, zero unverified metrics, and a resume style judgment of `P(clean) >= 0.75` (`guards/resume_authenticity_audit.yaml`).
-This operating threshold is not evidence of calibrated AI-authorship detection.
+The `QUALITY_REVIEW` to `EXPORTING` transition requires zero rule violations and zero unverified metrics.
+Per-bullet quality warnings (missing specifics, stock phrases) are shown to the candidate and never block export; no check judges authorship (`references/resume-quality-checks.md`).
 Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged lines from verified profile facts and asks the candidate when a line has no verified metric or method.
 
 ```
@@ -177,10 +177,10 @@ Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged line
    └─────┬────┘
          │ MATERIALS_DRAFTED
          ▼
-   ┌─────────────────────┐   RESUME_FLAGGED
-   │ AUTHENTICITY_REVIEW ├──────────────────► back to DRAFTING
-   └─────┬───────────────┘
-         │ RESUME_AUTHENTIC
+   ┌────────────────┐   RESUME_FLAGGED
+   │ QUALITY_REVIEW ├──────────────────► back to DRAFTING
+   └─────┬──────────┘
+         │ RESUME_PASSED
          ▼
    ┌───────────┐
    │ EXPORTING │ ◄── Compiles DOCX & PDF
@@ -282,10 +282,11 @@ resume-manager/
 │   ├── ats-optimization.md
 │   ├── multi-profile-guide.md
 │   ├── overqualification-and-framing.md
-│   └── professional-voice-standards.md
+│   ├── professional-voice-standards.md
+│   └── resume-quality-checks.md
 ├── guards/                 # Deterministic transition guards
 ├── states/                 # 22 isolated state prompts (*.md)
-├── tests/                  # DOCX layout, authenticity threshold, and project record contract tests
+├── tests/                  # DOCX layout, quality gate, and project record contract tests
 └── templates/              # Resume layout, master profile, snapshot & inventory templates
 ```
 

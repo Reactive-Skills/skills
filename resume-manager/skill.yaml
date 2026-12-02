@@ -1,5 +1,5 @@
 schema_version: 2.1.0
-version: 2.10.5
+version: 3.0.0
 name: resume-manager
 description: >-
   Consolidated reactive career management engine. Orchestrates master profile bootstrapping,
@@ -48,11 +48,11 @@ context_keys:
   - cover_letter_path
   - alignment_path
   - interview_prep_path
-  - resume_text
   - cover_letter_text
   - voice_register
-  - authenticity_flags
+  - rule_flags
   - unverified_metrics
+  - quality_warnings
   - new_achievements
   - project_record
   - selected_projects
@@ -79,11 +79,11 @@ default_context:
   cover_letter_path: null
   alignment_path: null
   interview_prep_path: null
-  resume_text: null
   cover_letter_text: null
   voice_register: null
-  authenticity_flags: []
+  rule_flags: []
   unverified_metrics: []
+  quality_warnings: []
   new_achievements: []
   project_record: []
   selected_projects: []
@@ -326,7 +326,7 @@ states:
       - ask_question
     transitions:
       MATERIALS_DRAFTED:
-        target: AUTHENTICITY_REVIEW
+        target: QUALITY_REVIEW
         guard: payload.timeline_reconciled == true && payload.unresolved_gap_count == 0
         judgment:
           type: predicate
@@ -338,28 +338,20 @@ states:
           fallback_adapter: script
           fallback_target: DRAFTING
 
-  AUTHENTICITY_REVIEW:
-    description: "Audit resume headline and bullets for AI-generated tells and unverified metrics before export"
-    prompt_template: states/authenticity_review.md
+  QUALITY_REVIEW:
+    description: "Block resume rule violations and unverified metrics; report bullet quality warnings without blocking export"
+    prompt_template: states/quality_review.md
     tools:
       - view_file
+      - run_command
       - ask_question
     transitions:
-      RESUME_AUTHENTIC:
+      RESUME_PASSED:
         target: EXPORTING
-        guard: payload.authenticity_flag_count == 0 && payload.unverified_metric_count == 0
-        judgment:
-          type: predicate
-          criterion: "Does the resume text in resume_text read as written by the candidate, with concrete systems, actions, results, and methods in each bullet and no buzzwords or template phrasing?"
-          min_probability: 0.75
-          # Judge only the text under review; the rest of the run context skews the score.
-          context_paths: [resume_text]
-          include_payload: false
-          fallback_adapter: script
-          fallback_target: DRAFTING
+        guard: payload.rule_flag_count == 0 && payload.unverified_metric_count == 0 && payload.quality_warning_count >= 0
       RESUME_FLAGGED:
         target: DRAFTING
-        guard: payload.authenticity_flag_count > 0 || payload.unverified_metric_count > 0
+        guard: payload.rule_flag_count > 0 || payload.unverified_metric_count > 0
 
   EXPORTING:
     description: "Export markdown application materials to formatted DOCX and PDF"
