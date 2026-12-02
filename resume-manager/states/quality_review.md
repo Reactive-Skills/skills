@@ -2,11 +2,13 @@
 
 ## Goal
 Block the resume only on rule violations and unverified metrics.
-Report bullet quality warnings to the candidate without blocking export.
+Report bullet and cover letter quality warnings to the candidate without blocking export.
 This state judges resume quality, not authorship: no check here can tell whether a person or a model wrote a bullet (see `references/resume-quality-checks.md`).
 
 ## Context Variables Read
 - `context.resume_path`
+- `context.cover_letter_path`
+- `context.voice_register`
 - `context.master_profile_path`
 - `context.active_profile_id`
 - `context.selected_projects`
@@ -38,9 +40,15 @@ This state judges resume quality, not authorship: no check here can tell whether
    Record a `quality_warnings` entry when `p_yes` is above 0.57 for the first check (`check: no_specifics`) or above 0.12 for the second (`check: stock_phrases`).
    These bars flag about 5% of bullets from resumes the candidate approved; the measurement and its limits are in `references/resume-quality-checks.md`.
    If Jev is unavailable, set `quality_warnings` to an empty list, say that the checks did not run, and continue.
-5. Never edit `resume.md` in this state.
+5. Run the flattery check once on the full cover letter at `cover_letter_path`:
+   ```bash
+   npx -y jev-axi check "Does the text in cover_letter_text flatter the company without grounding it in a specific fact?" --state-json '{"cover_letter_text":"<full letter>","voice_register":"<voice_register>"}' --json
+   ```
+   Record a `quality_warnings` entry with `location: cover letter`, the most flattering sentence as `line`, and `check: flattery` when `p_yes` is above 0.5.
+   The cover letter voice gate in `DRAFTING` still blocks clichés; this warning catches praise of the company that names no fact, which that gate passes.
+6. Never edit `resume.md` or `cover_letter.md` in this state.
    Never invent or adjust a metric to clear a flag.
-6. If a line has no flag and no unverified metric, leave it out of both lists.
+7. If a line has no flag and no unverified metric, leave it out of both lists.
 
 ## Signals
 If `rule_flags` and `unverified_metrics` are both empty, emit `RESUME_PASSED` with payload `{"rule_flag_count": 0, "unverified_metric_count": 0, "quality_warning_count": <w>}`.

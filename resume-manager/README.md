@@ -136,7 +136,7 @@ The workflow does not auto-reject the role.
 The `DRAFTING` to `QUALITY_REVIEW` transition requires a completed timeline reconciliation with zero unresolved employment gaps.
 The drafting state restores verified roles that resolve omissions and asks the candidate about uncertain dates or intentional omissions instead of inventing explanations.
 The `QUALITY_REVIEW` to `EXPORTING` transition requires zero rule violations and zero unverified metrics.
-Per-bullet quality warnings (missing specifics, stock phrases) are shown to the candidate and never block export; no check judges authorship (`references/resume-quality-checks.md`).
+Quality warnings (missing specifics and stock phrases per bullet, ungrounded flattery in the cover letter) are shown to the candidate and never block export; no check judges authorship (`references/resume-quality-checks.md`).
 Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged lines from verified profile facts and asks the candidate when a line has no verified metric or method.
 
 ```
