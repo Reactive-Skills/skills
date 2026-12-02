@@ -1,7 +1,7 @@
-# Resume Quality Checks
+# Resume and Cover Letter Quality Checks
 
 The `QUALITY_REVIEW` state blocks export only on rule violations and unverified metrics.
-Its two Jev checks are warnings: they point at weak bullets and never block export.
+Its three Jev checks are warnings: two point at weak resume bullets, one at ungrounded flattery in the cover letter, and none blocks export.
 
 ## Why the checks do not judge authorship
 
@@ -40,6 +40,23 @@ At those bars `no_specifics` flagged 50 of 50 obvious slop bullets and 7 of 22 s
 
 Checks measured and not adopted: vague amounts (AUC 0.57), unsourced percentages (0.49), overused AI vocabulary (0.90 and 0.73), inflated wording (0.84 and 0.63), unexplained improvements (0.81 and 0.74), and an overall slop question (0.90 and 0.57).
 The metric check against the master profile already covers vague and unsourced numbers.
+
+## Cover letter flattery warning
+
+The `DRAFTING` voice gate (`guards/voice_standards_audit.yaml`, `P >= 0.75`) was measured the same way on 2026-12-02.
+It does what its question says: it blocks clichés and buzzwords, not AI authorship.
+
+| Sample | Voice gate | Flattery without a fact |
+|---|---|---|
+| 5 cover letters the candidate approved | 0.91 to 0.93 | 0.08 to 0.36 |
+| 2 polished letters built from the candidate's real facts | 0.82 to 0.89 | 0.63 to 0.67 |
+| 3 stock AI letters | 0.07 to 0.34 | 0.81 to 0.86 |
+
+The candidate's own prose (a LinkedIn summary and chat replies, not cover letters) scored 0.12 to 0.78 on the gate; the LinkedIn summary failed on real clichés.
+"Does this read as AI-generated?" rated that summary 0.81, the same as stock AI letters, so it is not used.
+The polished letters pass the voice gate but praise the company without a fact behind it.
+The flattery question is asked once per letter, with the state `{"cover_letter_text": ..., "voice_register": ...}`, and warns when `p_yes > 0.5`, between the highest approved letter and the lowest polished one.
+That bar rests on two polished samples; treat it as a warning only.
 
 ## Limits
 

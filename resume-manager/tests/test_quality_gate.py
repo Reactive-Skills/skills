@@ -69,6 +69,15 @@ class QualityGateTests(unittest.TestCase):
                 self.assertIn(f"`p_yes > {bar}`", reference)
         self.assertIn("never block export", review)
 
+    def test_flattery_warning_is_advisory_and_measured(self):
+        review = read("states/quality_review.md")
+        reference = read("references/resume-quality-checks.md")
+        self.assertIn("check: flattery", review)
+        self.assertIn("above 0.5", review)
+        self.assertIn("`p_yes > 0.5`", reference)
+        self.assertNotIn("judgment:", state_block("QUALITY_REVIEW"))
+        self.assertEqual(probabilities(state_block("DRAFTING")), [0.75])
+
     def test_other_gates_are_unchanged(self):
         self.assertEqual(probabilities(state_block("DRAFTING")), [0.75])
         self.assertEqual(probabilities(state_block("PROFILE_SELECTION")), [0.80, 0.80])

@@ -80,7 +80,7 @@ Triggered when the user provides a Job Description (JD) or asks to tailor materi
 6. **ATS Drafting:** Generates single-column `resume.md` and tailored `cover_letter.md` in `<output_dir>/<Company>/<Role>/`. Gated by `guards/voice_standards_audit.yaml` to ensure zero AI clichés or sycophantic corporate openings in the cover letter.
    The voice judgment reads only the text under review (`cover_letter_text` and `voice_register`), not the rest of the run context.
 7. **Quality Review:** Blocks export on rule violations (repeated opening verbs, "Accomplished" or "as measured by" phrasing, stacked hedges, em dashes, non-claims, confidential product names) and on any metric the master profile does not support.
-   Two per-bullet Jev checks, missing specifics and stock phrases, produce warnings for the candidate and never block export.
+   Two per-bullet Jev checks (missing specifics, stock phrases) and one cover letter check (flattery with no fact behind it) produce warnings for the candidate and never block export.
    No check judges authorship: a 2026-12-02 measurement found no question that separates the candidate's own writing from AI writing (`references/resume-quality-checks.md`).
    Flagged lines return to drafting and are rewritten from verified profile facts only; the candidate is asked when a line has no verified metric or method.
 8. **Document Export:** Automatically compiles `.docx` and `.pdf` via bundled `convert_resume.py`.
@@ -130,7 +130,7 @@ For customized applications:
 - `guards/profile_track_selection.yaml` — Jev choice contract for matching target JD to profile archetype.
 - `guards/profile_evaluation_questionnaire.yaml` — Jev bundled questionnaire for parallel forward-pass profile evaluation.
 - `guards/voice_standards_audit.yaml` — Jev predicate gate auditing cover letter drafts for AI clichés and corporate slop.
-- `references/resume-quality-checks.md`: measured basis and thresholds for the advisory resume quality warnings.
+- `references/resume-quality-checks.md`: measured basis and thresholds for the advisory resume and cover letter quality warnings.
 - `guards/mode_selection.yaml` — Jev choice contract for classifying user intent into operational modes.
 - `templates/resume-template.md` — Markdown layout contract the exporter renders (right-aligned dates via tab stops, no tables).
 - `tests/test_convert_resume.py` — DOCX layout regression tests (`python -m unittest discover -s resume-manager/tests`).
