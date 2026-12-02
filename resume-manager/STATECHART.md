@@ -71,13 +71,12 @@ stateDiagram-v2
     COMPANY_ALIGNMENT --> DRAFTING: ALIGNMENT_DRAFTED
 
     state "DRAFTING" as DRAFTING
-    DRAFTING --> AUTHENTICITY_REVIEW: MATERIALS_DRAFTED [timeline_reconciled == true, gaps == 0, and voice predicate judgment P(clean) >= 0.75]
+    DRAFTING --> QUALITY_REVIEW: MATERIALS_DRAFTED [timeline_reconciled == true, gaps == 0, and voice predicate judgment P(clean) >= 0.75]
     DRAFTING --> DRAFTING: judgment fallback [voice P(clean) < 0.75]
 
-    state "AUTHENTICITY_REVIEW" as AUTHENTICITY_REVIEW
-    AUTHENTICITY_REVIEW --> EXPORTING: RESUME_AUTHENTIC [flag counts == 0 and resume predicate judgment P(clean) >= 0.75]
-    AUTHENTICITY_REVIEW --> DRAFTING: RESUME_FLAGGED [authenticity_flag_count > 0 or unverified_metric_count > 0]
-    AUTHENTICITY_REVIEW --> DRAFTING: judgment fallback [resume P(clean) < 0.75]
+    state "QUALITY_REVIEW" as QUALITY_REVIEW
+    QUALITY_REVIEW --> EXPORTING: RESUME_PASSED [rule_flag_count == 0 and unverified_metric_count == 0; quality warnings reported, never blocking]
+    QUALITY_REVIEW --> DRAFTING: RESUME_FLAGGED [rule_flag_count > 0 or unverified_metric_count > 0]
 
     state "EXPORTING" as EXPORTING
     EXPORTING --> INTERVIEW_PREP: EXPORT_COMPLETE [exit_code == 0]

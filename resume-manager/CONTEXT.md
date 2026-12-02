@@ -77,7 +77,7 @@ Field rules:
   Only `verified: yes` metrics may appear in drafted materials.
   A figure with conflicting sources stays `verified: no` until the candidate resolves it.
 - A non-claim is a statement the evidence does not support, such as a speed gain that was never measured.
-  Drafting and authenticity review treat non-claims as banned claims.
+  Drafting and quality review treat non-claims as banned claims.
 - `track relevance` lists one or more profile archetype ids.
 - `keyword tags` are the exact terms a job description might use for this project.
 - Facts prefilled from repositories or earlier drafts carry `verified: no` until the candidate confirms them.

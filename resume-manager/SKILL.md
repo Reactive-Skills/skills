@@ -78,10 +78,10 @@ Triggered when the user provides a Job Description (JD) or asks to tailor materi
 4. **Gap Analysis & 25–35 Keyword Calibration:** Weaves 25–35 role-specific terms into bullet points and taxonomy. Socratic verification prevents unearned keyword claims. Ranks Project Records against the JD and selects 3 to 5 with verified metrics.
 5. **Company Alignment:** Researches culture, mission, public signals, and conversation angles (`company_alignment.md`).
 6. **ATS Drafting:** Generates single-column `resume.md` and tailored `cover_letter.md` in `<output_dir>/<Company>/<Role>/`. Gated by `guards/voice_standards_audit.yaml` to ensure zero AI clichés or sycophantic corporate openings in the cover letter.
-   The voice and resume judgments read only the text under review (`cover_letter_text` and `voice_register`, or `resume_text`), not the rest of the run context.
-7. **Authenticity Review:** Audits the resume headline and bullets for AI-generated tells (buzzwords with no named system, missing result or method, repeated opening verbs, template phrasing, em dashes) and checks every metric against the master profile.
-   Gated before export by `guards/resume_authenticity_audit.yaml` with style judgment `P(clean) >= 0.75`, zero flagged tells, and zero unverified metrics.
-   This style threshold does not establish calibrated AI-authorship detection.
+   The voice judgment reads only the text under review (`cover_letter_text` and `voice_register`), not the rest of the run context.
+7. **Quality Review:** Blocks export on rule violations (repeated opening verbs, "Accomplished" or "as measured by" phrasing, stacked hedges, em dashes, non-claims, confidential product names) and on any metric the master profile does not support.
+   Two per-bullet Jev checks, missing specifics and stock phrases, produce warnings for the candidate and never block export.
+   No check judges authorship: a 2026-12-02 measurement found no question that separates the candidate's own writing from AI writing (`references/resume-quality-checks.md`).
    Flagged lines return to drafting and are rewritten from verified profile facts only; the candidate is asked when a line has no verified metric or method.
 8. **Document Export:** Automatically compiles `.docx` and `.pdf` via bundled `convert_resume.py`.
 9. **Interview Prep:** Produces `interview_prep.md` with a 20-word introduction, one lead story in CAR order, pre-emptive answers to "Why this job? Aren't you overqualified?", success and obstacle questions to ask, and a closing line built from verified facts.
@@ -130,7 +130,7 @@ For customized applications:
 - `guards/profile_track_selection.yaml` — Jev choice contract for matching target JD to profile archetype.
 - `guards/profile_evaluation_questionnaire.yaml` — Jev bundled questionnaire for parallel forward-pass profile evaluation.
 - `guards/voice_standards_audit.yaml` — Jev predicate gate auditing cover letter drafts for AI clichés and corporate slop.
-- `guards/resume_authenticity_audit.yaml`: Jev predicate gate judging whether the resume reads as written by the candidate, after the agent pre-check for mechanical tells and unverified metrics.
+- `references/resume-quality-checks.md`: measured basis and thresholds for the advisory resume quality warnings.
 - `guards/mode_selection.yaml` — Jev choice contract for classifying user intent into operational modes.
 - `templates/resume-template.md` — Markdown layout contract the exporter renders (right-aligned dates via tab stops, no tables).
 - `tests/test_convert_resume.py` — DOCX layout regression tests (`python -m unittest discover -s resume-manager/tests`).
