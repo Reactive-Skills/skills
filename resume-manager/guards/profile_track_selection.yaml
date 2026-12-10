@@ -10,6 +10,7 @@ question: |
   Which career profile archetype best matches the target position `state.target_title` in industry `state.target_industry` with core responsibilities `state.core_responsibilities`?
   - senior_technical: Staff, Principal, Lead SWE, or Platform Architect in tech
   - practical_mid_technical: Mid/Senior Full-Stack, Backend, or Web Developer emphasizing direct delivery
+  - product_management: Product Manager, Technical Product Manager, Product Owner, or product lead
   - operations_management: Operations Manager/Director, Technical Program Manager, Process Lead
   - solutions_client_facing: Solutions Architect, TAM, Customer Engineering, Pre-Sales
   - adjacent_industry: Non-tech verticals (healthcare, manufacturing, logistics, public sector)
@@ -18,6 +19,7 @@ question: |
 options:
   - senior_technical
   - practical_mid_technical
+  - product_management
   - operations_management
   - solutions_client_facing
   - adjacent_industry
@@ -36,6 +38,7 @@ snap_on:
     options:
       - senior_technical
       - practical_mid_technical
+      - product_management
       - operations_management
       - solutions_client_facing
       - adjacent_industry

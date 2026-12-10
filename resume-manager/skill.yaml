@@ -1,11 +1,12 @@
 schema_version: 2.1.0
-version: 3.1.0
+version: 3.2.0
 name: resume-manager
 description: >-
   Consolidated reactive career management engine. Orchestrates master profile bootstrapping,
   continuous achievement maintenance, multi-track profile specialization (Senior Technical,
-  Practical Mid-Level, Operations Management, Client Solutions, and Adjacent Industry),
-  and job application tailoring with automated overqualification and anti-flight risk calibration.
+  Practical Mid-Level, Product Management, Operations Management, Client Solutions, and
+  Adjacent Industry), general-purpose resume generation without a job posting, and job
+  application tailoring with automated overqualification and anti-flight risk calibration.
 initial_state: INIT
 runtime_requirements:
   min_runtime_version: 0.20.0
@@ -112,7 +113,7 @@ states:
         guard: payload.exit_code != 0
 
   SELECT_MODE:
-    description: "Determine operation mode: CUSTOMIZE, MAINTAIN, BOOTSTRAP, or MANAGE_PROFILES"
+    description: "Determine operation mode: CUSTOMIZE, GENERAL, MAINTAIN, BOOTSTRAP, or MANAGE_PROFILES"
     prompt_template: states/select_mode.md
     tools:
       - view_file
@@ -122,12 +123,39 @@ states:
     transitions:
       MODE_CUSTOMIZE:
         target: INGEST_JD
+      MODE_GENERAL:
+        target: GENERAL_TARGETING
       MODE_MAINTAIN:
         target: INSPECT_PROFILE
       MODE_BOOTSTRAP:
         target: PROFILE_BOOTSTRAP
       MODE_MANAGE_PROFILES:
         target: MANAGE_PROFILES
+
+  GENERAL_TARGETING:
+    description: "Select a profile track, headline title, and output directory for a general resume without a job posting"
+    prompt_template: states/general_targeting.md
+    tools:
+      - view_file
+      - find_by_name
+      - ask_question
+      - run_command
+    transitions:
+      GENERAL_TARGET_READY:
+        target: GENERAL_DRAFTING
+        guard: payload.target_title != null && payload.output_dir != null
+
+  GENERAL_DRAFTING:
+    description: "Draft a general-purpose ATS resume without a cover letter, company alignment, or job-posting keywords"
+    prompt_template: states/general_drafting.md
+    tools:
+      - write_to_file
+      - view_file
+      - ask_question
+    transitions:
+      GENERAL_RESUME_DRAFTED:
+        target: QUALITY_REVIEW
+        guard: payload.timeline_reconciled == true && payload.unresolved_gap_count == 0
 
   PROFILE_BOOTSTRAP:
     description: "Structured career history interview for bootstrapping a new master profile"
@@ -339,7 +367,7 @@ states:
           fallback_target: DRAFTING
 
   QUALITY_REVIEW:
-    description: "Block resume rule violations and unverified metrics; report bullet quality warnings without blocking export"
+    description: "Block resume rule violations and unverified metrics; report bullet quality warnings without blocking export; skip cover letter checks in general mode"
     prompt_template: states/quality_review.md
     tools:
       - view_file
@@ -354,7 +382,7 @@ states:
         guard: payload.rule_flag_count > 0 || payload.unverified_metric_count > 0
 
   EXPORTING:
-    description: "Export markdown application materials to formatted DOCX and PDF"
+    description: "Export markdown application materials to formatted DOCX and PDF, with a resume-only path for general mode"
     prompt_template: states/exporting.md
     tools:
       - run_command
@@ -362,6 +390,9 @@ states:
     transitions:
       EXPORT_COMPLETE:
         target: INTERVIEW_PREP
+        guard: payload.exit_code == 0
+      GENERAL_EXPORT_COMPLETE:
+        target: SUCCESS
         guard: payload.exit_code == 0
       EXPORT_FAILED:
         target: ERROR

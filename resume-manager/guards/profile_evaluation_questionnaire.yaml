@@ -21,6 +21,7 @@ questions:
     options:
       - senior_technical
       - practical_mid_technical
+      - product_management
       - operations_management
       - solutions_client_facing
       - adjacent_industry

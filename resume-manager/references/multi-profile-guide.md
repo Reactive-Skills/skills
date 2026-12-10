@@ -23,17 +23,22 @@ A single, static resume is ineffective for candidates with diverse capabilities 
 - **Core Themes:** Feature delivery, maintainability, clean code, unit testing, teamwork, low-drama execution.
 - **Tone:** Humble, pragmatic, collaborative, hands-on.
 
-### Track C: `operations_management`
+### Track C: `product_management`
+- **Intended Audience:** Product management, technical product management, product ownership.
+- **Core Themes:** Discovery, prioritization and trade-offs, roadmap decisions, customer outcomes, adoption or revenue evidence, cross-functional delivery with engineering, design, and go-to-market partners.
+- **Tone:** Outcome-focused, evidence-backed, decisive about trade-offs, comfortable with technical detail without claiming engineering ownership.
+
+### Track D: `operations_management`
 - **Intended Audience:** Business operations, program management, logistics, process improvement.
 - **Core Themes:** Compressing cycle times, eliminating manual errors, vendor coordination, cost optimization, cross-functional bridge.
 - **Tone:** Business outcomes, systems precision, organizational empathy.
 
-### Track D: `solutions_client_facing`
+### Track E: `solutions_client_facing`
 - **Intended Audience:** Solutions architecture, technical account management, customer engineering.
 - **Core Themes:** Customer trust, translating client business requirements into technical solutions, post-sales retention, technical discovery.
 - **Tone:** Communicative, consultative, empathetic, revenue-aligned.
 
-### Track E: `adjacent_industry`
+### Track F: `adjacent_industry`
 - **Intended Audience:** Healthcare, manufacturing, local government, education, supply chain.
 - **Core Themes:** Dependability, pragmatic workflow automation, data integrity, respect for domain norms, long-term stability.
 - **Tone:** Grounded, mission-focused, anti-flight risk, accessible.
@@ -48,6 +53,7 @@ A single, static resume is ineffective for candidates with diverse capabilities 
 └── profiles/
     ├── senior_technical.md
     ├── practical_mid_technical.md
+    ├── product_management.md
     ├── operations_management.md
     ├── solutions_client_facing.md
     └── adjacent_industry.md

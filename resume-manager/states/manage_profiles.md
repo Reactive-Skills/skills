@@ -14,7 +14,7 @@ You are managing the candidate's suite of specialized profile tracks. Different 
 - If candidate wants to immediately tailor an application for a job, allow quick transition to `INGEST_JD`.
 
 ## Instructions
-1. Display current profile tracks (`senior_technical`, `practical_mid_technical`, `operations_management`, `solutions_client_facing`, `adjacent_industry`).
+1. Display current profile tracks (`senior_technical`, `practical_mid_technical`, `product_management`, `operations_management`, `solutions_client_facing`, `adjacent_industry`).
 2. Apply requested calibration edits or scaffold new custom tracks.
 3. If candidate wants to customize a resume immediately, emit `SWITCH_TO_CUSTOMIZE`.
 4. If management session is complete, emit `PROFILES_UPDATED`.

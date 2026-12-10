@@ -53,7 +53,7 @@ A high-level summary of career scope, domain expertise, and core strengths acros
 - **Metrics (optional):**
   - [value] | [source] | [verified: yes | no]
 - **Non-Claims:** [statements the evidence does not support]
-- **Track Relevance:** [senior_technical, practical_mid_technical, operations_management, solutions_client_facing, adjacent_industry]
+- **Track Relevance:** [senior_technical, practical_mid_technical, product_management, operations_management, solutions_client_facing, adjacent_industry]
 - **Keyword Tags:** [exact terms a job description might use]
 - **Story Seed:** Challenge: [...]. Action: [...]. Result: [...]. Own the miss: [one line]. Derived figures: [value = arithmetic from a verified metric, labeled derived].
 - **Rendered Bullets (verb-first Google XYZ):**

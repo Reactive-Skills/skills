@@ -2,7 +2,7 @@
 
 **{{target_title}}**
 
-{{city_state}} | {{phone}} | {{email}} | [{{linkedin_display}}]({{linkedin_url}}) | {{github_display}} | {{website_display}}
+{{city_state}} | {{email}} | [{{linkedin_display}}]({{linkedin_url}}) | {{github_display}}
 
 ## Professional Summary
 
@@ -35,6 +35,7 @@
 Layout contract read by assets/convert_resume.py:
 - The first `#` line is the name. A bold line or a later `#` line before the first `##` is the subtitle.
 - Contact lines before the first `##` are centered. Show link URLs as visible text so they survive hyperlink stripping.
+- The default contact line is city, email, LinkedIn, and GitHub. Add a phone number only when the candidate asks for one.
 - `### Left | Right` renders bold with the right part right-aligned by a tab stop, never a table.
 - The line directly after `###` renders italic with the part after the last ` | ` right-aligned.
 - Bullets are verb-first Google XYZ (see CONTEXT.md). Personal projects go under Open Source, never under an employer.

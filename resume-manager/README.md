@@ -1,9 +1,9 @@
 # 📄 resume-manager
 
-> Consolidated reactive career management engine. Orchestrates master profile bootstrapping, continuous achievement maintenance, multi-track profile specialization, and job application tailoring with automated overqualification and anti-flight risk calibration.
+> Consolidated reactive career management engine. Orchestrates master profile bootstrapping, continuous achievement maintenance, multi-track profile specialization, general-purpose resume generation, and job application tailoring with automated overqualification and anti-flight risk calibration.
 
 [![Schema Version](https://img.shields.io/badge/schema-v2.1.0-blue.svg)](skill.yaml)
-[![Skill Version](https://img.shields.io/badge/version-v2.10.5-green.svg)](skill.yaml)
+[![Skill Version](https://img.shields.io/badge/version-v3.2.0-green.svg)](skill.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 ---
@@ -16,9 +16,10 @@
 - [The Overqualification & Flight-Risk Problem](#-the-overqualification--flight-risk-problem)
 - [Core Modes](#-core-modes)
   - [1. Customization Mode (`CUSTOMIZE`)](#1-customization-mode-customize)
-  - [2. Maintenance Mode (`MAINTAIN`)](#2-maintenance-mode-maintain)
-  - [3. Bootstrap Mode (`BOOTSTRAP`)](#3-bootstrap-mode-bootstrap)
-  - [4. Multi-Profile Management (`MANAGE_PROFILES`)](#4-multi-profile-management-manage_profiles)
+  - [2. General Mode (`GENERAL`)](#2-general-mode-general)
+  - [3. Maintenance Mode (`MAINTAIN`)](#3-maintenance-mode-maintain)
+  - [4. Bootstrap Mode (`BOOTSTRAP`)](#4-bootstrap-mode-bootstrap)
+  - [5. Multi-Profile Management (`MANAGE_PROFILES`)](#5-multi-profile-management-manage_profiles)
 - [Standard Output Hierarchy](#-standard-output-hierarchy)
 - [State Machine Workflow](#-state-machine-workflow)
 - [Installation](#-installation)
@@ -41,12 +42,13 @@ It features automated overqualification calibration, ATS-compliant single-column
 
 ## 🎯 Multi-Profile Specialization
 
-Senior practitioners applying across diverse roles or industries need different positioning. `resume-manager` decouples your career history into five distinct profile archetypes:
+Senior practitioners applying across diverse roles or industries need different positioning. `resume-manager` decouples your career history into six distinct profile archetypes:
 
 | Profile Archetype | Target Roles | Core Positioning Strategy |
 | :--- | :--- | :--- |
 | `senior_technical` | Staff / Principal / Lead SWE, Platform Architect | Distributed systems, architecture ownership, high throughput, scaling, trade-off mastery. |
 | `practical_mid_technical` | Mid / Senior Full-Stack, Backend, Web SWE | Hands-on execution, reliable delivery, standard stacks, team collaboration, low ego. |
+| `product_management` | Product Manager, Technical Product Manager, Product Owner | Discovery, prioritization and trade-offs, customer outcomes, adoption or revenue evidence, cross-functional delivery. |
 | `operations_management` | Operations Manager / Director, Program Manager | Process optimization, workflow automation, cost reduction, cycle time compression, cross-functional leadership. |
 | `solutions_client_facing` | Solutions Architect, Technical Account Manager | Client enablement, commercial value translation, empathy, stakeholder alignment, high-trust advisory. |
 | `adjacent_industry` | Healthcare, Supply Chain, Manufacturing, Retail, Public Sector | Grounded problem solving, dependable stability, practical automation, authentic long-term commitment. |
@@ -92,24 +94,44 @@ Triggered when providing a Job Description (JD) to tailor a full application pac
 9. **Interview Prep**: Produces a 20-word introduction, one lead story in CAR order, pre-emptive answers for "Why this role? Aren't you overqualified?", success and obstacle questions to ask, and a closing line built from verified facts.
 10. **Continuous Flywheel**: Prompts to compound newly verified skills and sharpened phrasing back into the master profile.
 
-### 2. Maintenance Mode (`MAINTAIN`)
+### 2. General Mode (`GENERAL`)
+Triggered when you want a reusable resume without a job posting:
+1. **Track and Title Selection**: Confirms the profile track, a broad headline title (`Software Engineer`, `Product Manager`, and so on), and the output directory.
+   Body titles stay accurate.
+2. **Evidence Selection**: Chooses 3 to 5 verified Project Records that show range across the role family.
+3. **General Drafting**: Produces a single-column `resume.md` from the master profile and chosen track.
+   No cover letter, company research, posting keywords, or role-fit judgment runs.
+4. **Quality Review and Export**: Runs the same blocking rule and metric checks, skips the cover letter check, and exports resume `.docx` and `.pdf` only.
+5. **Phone Optional**: The default contact line is city, email, LinkedIn, and GitHub.
+   A phone number is added only when you ask for one.
+
+### 3. Maintenance Mode (`MAINTAIN`)
 Triggered when adding a new achievement, promotion, or skill:
 - Captures a Project Record per project: raw facts (ownership, stack, decisions, sourced metrics, non-claims, visibility, track relevance, story seed) plus verb-first Google XYZ bullets (*[Verb] [result with evidence] by [method]*).
 - Tags prefilled facts `verified: no` until you confirm them; only verified metrics reach drafted materials.
 - Numbers are optional: a bullet's evidence can be a sourced number, a before/after, or who it helped.
 - Synchronizes updates across active profile tracks.
 
-### 3. Bootstrap Mode (`BOOTSTRAP`)
+### 4. Bootstrap Mode (`BOOTSTRAP`)
 Triggered when starting from scratch:
 - Interactive, chronological career interview.
 - Synthesizes the master profile and scaffolds default archetype tracks.
 
-### 4. Multi-Profile Management (`MANAGE_PROFILES`)
+### 5. Multi-Profile Management (`MANAGE_PROFILES`)
 Triggered to inspect, clone, adjust, or generate new specialized profile tracks.
 
 ---
 
 ## 📦 Standard Output Hierarchy
+
+General mode writes a resume-only directory:
+
+```
+<output_dir>/General/<Role_Family>/
+├── resume.md
+├── <Candidate_Name>_Resume.docx
+└── <Candidate_Name>_Resume.pdf
+```
 
 Each customized application is materialized into its own directory:
 
@@ -138,6 +160,7 @@ The drafting state restores verified roles that resolve omissions and asks the c
 The `QUALITY_REVIEW` to `EXPORTING` transition requires zero rule violations and zero unverified metrics.
 Quality warnings (missing specifics and stock phrases per bullet, ungrounded flattery in the cover letter) are shown to the candidate and never block export; no check judges authorship (`references/resume-quality-checks.md`).
 Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged lines from verified profile facts and asks the candidate when a line has no verified metric or method.
+General mode joins at `QUALITY_REVIEW`, skips the cover letter check, and exports the resume only.
 
 ```
    ┌──────┐
@@ -149,9 +172,11 @@ Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged line
    │ SELECT_MODE │
    └──┬───────┬──┘
       │       │
-      │       └───────► [BOOTSTRAP / MAINTAIN / MANAGE_PROFILES]
-      │ MODE_CUSTOMIZE
-      ▼
+      │       ├───────► [BOOTSTRAP / MAINTAIN / MANAGE_PROFILES]
+      │       └───────► GENERAL_TARGETING ──► GENERAL_DRAFTING ──┐
+      │ MODE_CUSTOMIZE                                           │
+      ▼                                                         │
+
    ┌───────────┐
    │ INGEST_JD │
    └─────┬─────┘
@@ -177,9 +202,9 @@ Otherwise the resume returns to `DRAFTING`, which rewrites only the flagged line
    └─────┬────┘
          │ MATERIALS_DRAFTED
          ▼
-   ┌────────────────┐   RESUME_FLAGGED
+   ┌────────────────┐ ◄── general resume joins here
    │ QUALITY_REVIEW ├──────────────────► back to DRAFTING
-   └─────┬──────────┘
+   └─────┬──────────┘   RESUME_FLAGGED
          │ RESUME_PASSED
          ▼
    ┌───────────┐
