@@ -26,6 +26,7 @@ If the user declines migration, continue with the resolved path and treat it as 
 A targeted projection of the Master Profile calibrated for a specific job category or seniority tier. Archetypes prevent cognitive dissonance and overqualification pushback by curating relevant wins and setting the appropriate narrative register:
 - **`senior_technical`**: Principal, Staff, Lead Engineer, Architect. Focus on scale, architecture, distributed systems, trade-offs.
 - **`practical_mid_technical`**: Senior/Mid Full-Stack, Backend, Frontend. Focus on execution, team collaboration, reliable feature delivery, standard tech stack.
+- **`product_management`**: Product Manager, Technical Product Manager, Product Owner. Focus on discovery, prioritization, roadmap and trade-off decisions, customer outcomes, adoption and revenue evidence, and cross-functional delivery with engineering, design, and go-to-market partners.
 - **`operations_management`**: Operations Manager/Director, Technical Program Manager. Focus on process efficiency, cross-functional delivery, cost containment, cycle-time elimination.
 - **`solutions_client_facing`**: Solutions Architect, Technical Account Manager. Focus on client empathy, technical translation, revenue enablement, commercial outcomes.
 - **`adjacent_industry`**: Non-software industries (healthcare, supply chain, manufacturing, municipal/education). Focus on dependability, pragmatic automation, grounding, long-term stability.

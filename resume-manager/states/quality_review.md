@@ -2,10 +2,11 @@
 
 ## Goal
 Block the resume only on rule violations and unverified metrics.
-Report bullet and cover letter quality warnings to the candidate without blocking export.
+Report bullet quality warnings, and cover letter warnings when a cover letter exists, to the candidate without blocking export.
 This state judges resume quality, not authorship: no check here can tell whether a person or a model wrote a bullet (see `references/resume-quality-checks.md`).
 
 ## Context Variables Read
+- `context.mode`
 - `context.resume_path`
 - `context.cover_letter_path`
 - `context.voice_register`
@@ -40,12 +41,13 @@ This state judges resume quality, not authorship: no check here can tell whether
    Record a `quality_warnings` entry when `p_yes` is above 0.57 for the first check (`check: no_specifics`) or above 0.12 for the second (`check: stock_phrases`).
    These bars flag about 5% of bullets from resumes the candidate approved; the measurement and its limits are in `references/resume-quality-checks.md`.
    If Jev is unavailable, set `quality_warnings` to an empty list, say that the checks did not run, and continue.
-5. Run the flattery check once on the full cover letter at `cover_letter_path`:
+5. Run the flattery check once on the full cover letter at `cover_letter_path`, unless `context.mode` is `GENERAL` or no cover letter exists:
    ```bash
    npx -y jev-axi check "Does the text in cover_letter_text flatter the company without grounding it in a specific fact?" --state-json '{"cover_letter_text":"<full letter>","voice_register":"<voice_register>"}' --json
    ```
    Record a `quality_warnings` entry with `location: cover letter`, the most flattering sentence as `line`, and `check: flattery` when `p_yes` is above 0.5.
    The cover letter voice gate in `DRAFTING` still blocks clichés; this warning catches praise of the company that names no fact, which that gate passes.
+   General mode has no cover letter, so skip this check instead of reporting a missing file as a warning.
 6. Never edit `resume.md` or `cover_letter.md` in this state.
    Never invent or adjust a metric to clear a flag.
 7. If a line has no flag and no unverified metric, leave it out of both lists.
@@ -65,5 +67,6 @@ Persist `rule_flags`, `unverified_metrics`, and `quality_warnings` in `contextUp
 - [CRUCIAL] No resume line states a non-claim or a confidential internal product name.
 - [CRUCIAL] `resume.md` is unchanged by this state.
 - [CRUCIAL] Quality warnings are reported to the candidate and never used to block export.
+- [IMPORTANT] In general mode the cover letter check is skipped, not stubbed or treated as a failure.
 - [IMPORTANT] Each flag and warning names the exact line and the rule or check.
 - [IMPORTANT] Counts in the payload equal the list lengths in context.

@@ -19,6 +19,7 @@ Both evaluations can execute in a single forward pass via `guards/profile_evalua
 6. Map the target role and industry against available profile tracks:
    - Senior / Staff / Principal / Architect in Tech -> `senior_technical`
    - Mid-Level Developer, Standard Web/App Developer, Non-Principal SWE -> `practical_mid_technical`
+   - Product Manager, Technical Product Manager, Product Owner -> `product_management`
    - Operations Manager, Program Manager, Business Process -> `operations_management`
    - Solutions Architect, TAM, Customer Engineering -> `solutions_client_facing`
    - Healthcare, Manufacturing, Government, Logistics, Non-Tech Sector -> `adjacent_industry`

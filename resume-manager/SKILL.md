@@ -3,9 +3,10 @@ name: resume-manager
 description: >-
   Consolidated career profile management and tailored job application delivery.
   Bootstraps new master profiles, maintains accomplishments, manages multiple specialized
-  profile tracks (Senior Tech, Practical Mid-Level, Operations Management, Client Solutions,
-  Adjacent Industry), and tailors ATS resumes, cover letters, and interview preparation for
-  specific job descriptions with automatic overqualification/anti-flight risk calibration.
+  profile tracks (Senior Tech, Practical Mid-Level, Product Management, Operations Management,
+  Client Solutions, Adjacent Industry), builds general-purpose resumes without a job posting,
+  and tailors ATS resumes, cover letters, and interview preparation for specific job
+  descriptions with automatic overqualification/anti-flight risk calibration.
 type: reactive
 triggers:
   - "resume manager"
@@ -41,12 +42,13 @@ Candidates with deep seniority frequently run into two major friction points whe
 1. **Perceived Overqualification / Intimidation:** Hiring managers fear the candidate is too theoretical, will demand exorbitant compensation, or will disrupt the existing hierarchy.
 2. **Flight-Risk Hesitation:** Concerns that the candidate is merely using the position as a temporary stopgap until top-tier tech roles reopen.
 
-`resume-manager` decouples career history into five distinct profile archetypes:
+`resume-manager` decouples career history into six distinct profile archetypes:
 
 | Profile Archetype | Target Roles | Core Positioning Strategy |
 |---|---|---|
 | `senior_technical` | Staff/Principal/Lead SWE, Platform Architect | Distributed systems, architectural ownership, scaling, high throughput, trade-off mastery. |
 | `practical_mid_technical` | Mid/Senior Full-Stack, Backend, Web SWE | Hands-on execution, reliable delivery, standard stacks, team collaboration, low ego, zero architectural posturing. |
+| `product_management` | Product Manager, Technical Product Manager, Product Owner | Discovery, prioritization and trade-offs, customer outcomes, adoption or revenue evidence, cross-functional delivery. |
 | `operations_management` | Operations Manager/Director, Program Manager | Process optimization, workflow automation, cost reduction, cycle time compression, cross-functional leadership. |
 | `solutions_client_facing` | Solutions Architect, Technical Account Manager | Client enablement, commercial value translation, empathy, stakeholder alignment, high-trust advisory. |
 | `adjacent_industry` | Healthcare, Supply Chain, Manufacturing, Retail, Public Sector | Grounded problem solving, dependable stability, practical automation, authentic long-term commitment. |
@@ -87,24 +89,42 @@ Triggered when the user provides a Job Description (JD) or asks to tailor materi
 9. **Interview Prep:** Produces `interview_prep.md` with a 20-word introduction, one lead story in CAR order, pre-emptive answers to "Why this job? Aren't you overqualified?", success and obstacle questions to ask, and a closing line built from verified facts.
 10. **Continuous Flywheel:** Offers to capture newly verified skills and sharpened phrasing back into the master profile.
 
-### 2. Maintenance Mode (`MAINTAIN`)
+### 2. General Mode (`GENERAL`)
+Triggered when the user asks for a reusable resume without a job posting:
+1. Confirms the profile track, broad headline title, and output directory.
+   Body titles stay accurate.
+2. Selects 3 to 5 verified Project Records that show range across the role family.
+3. Drafts only `resume.md` from the master profile and chosen track.
+   No cover letter, company alignment, posting keywords, or role-fit judgment runs.
+4. Runs the same blocking quality checks, skips the cover letter check, and exports resume `.docx` and `.pdf` only.
+5. Uses city, email, LinkedIn, and GitHub by default; phone is added only on request.
+
+### 3. Maintenance Mode (`MAINTAIN`)
 Triggered when the user wants to add an accomplishment, promotion, or new skill:
 1. Loads target profile record.
 2. Prompts for a Project Record: raw facts (ownership, stack, decisions, sourced metrics, non-claims, visibility, track relevance, story seed) plus verb-first rendered bullets (*[Verb] [result with evidence] by [method]*).
    Only rendered bullets are held to the XYZ criterion, and unconfirmed prefill stays `verified: no`.
 3. Updates experience entries and synchronizes skill taxonomies.
 
-### 3. Bootstrap Mode (`BOOTSTRAP`)
+### 4. Bootstrap Mode (`BOOTSTRAP`)
 Triggered when no profile exists:
 1. Conducts an interactive, chronological career interview.
 2. Synthesizes a master profile and scaffolds default archetype tracks.
 
-### 4. Multi-Profile Management (`MANAGE_PROFILES`)
+### 5. Multi-Profile Management (`MANAGE_PROFILES`)
 Triggered when the user wants to view, clone, tweak, or create specialized profile tracks for different career targets.
 
 ---
 
 ## Standard Output Hierarchy
+
+For general resumes:
+```
+<output_dir>/General/<Role_Family>/
+├── resume.md
+├── <Candidate_Name>_Resume.docx
+└── <Candidate_Name>_Resume.pdf
+```
 
 For customized applications:
 ```
