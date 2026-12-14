@@ -1,5 +1,5 @@
 schema_version: 2.1.0
-version: 3.2.0
+version: 3.3.0
 name: resume-manager
 description: >-
   Consolidated reactive career management engine. Orchestrates master profile bootstrapping,

@@ -39,6 +39,8 @@ Layout contract read by assets/convert_resume.py:
 - `### Left | Right` renders bold with the right part right-aligned by a tab stop, never a table.
 - The line directly after `###` renders italic with the part after the last ` | ` right-aligned.
 - Bullets are verb-first Google XYZ (see CONTEXT.md). Personal projects go under Open Source, never under an employer.
+- When the master profile names a Baseline Resume (see CONTEXT.md), its layout, summary pattern, skill groups, bullet style, contact line, and date format override this template.
+- `##` headings render in the case written here (title case), not forced uppercase.
 - Summary sentence 3 is a benefit line of about 20 words: third person with an implied subject, what the employer gets, and a `without` clause naming the avoided cost, built from a verified project record.
 - The three summary sentences are one paragraph on a single line, separated by spaces.
 - Drop this comment block from drafted resumes.

@@ -9,7 +9,7 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
   - Plain text contact info in first paragraph of body flow (zero icons/emojis, never in header/footer XML).
   - Standard headings: `Professional Experience`, `Technical Skills` (or `Core Competencies`), `Education & Certifications`, `Projects`.
   - Strict uniform date syntax: `Month YYYY – Present` or `Month YYYY – Month YYYY`.
-  - Universal evidence standard: every bullet point carries Google XYZ content (result X, evidence Y, method Z) rendered verb-first per `CONTEXT.md`.
+  - Universal evidence standard (when no baseline resume exists; see `Baseline Resume` below): every bullet point carries Google XYZ content (result X, evidence Y, method Z) rendered verb-first per `CONTEXT.md`.
     Use a verified number when one exists ("Cut client onboarding from 3-5 days to under 5 minutes by building a React/TypeScript operations console"), and otherwise a before/after or the audience served.
     Never add a number just to have one.
   - Never open a bullet with "Accomplished" and never write "as measured by". No opening verb starts more than two bullets in one resume.
@@ -21,7 +21,7 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
     When `selected_projects` is empty because the profile has no Project Records, build bullets from the existing role-level bullets and metrics as before.
     Never state a non-claim.
     Describe a `confidential` project by its resume label and keep internal product names out.
-  - Professional Summary has three sentences.
+  - Without a baseline resume, the Professional Summary has three sentences.
     Sentence 1 mirrors the target title with the core stack.
     Sentence 2 gives two or three headline metrics.
     Sentence 3 is a benefit line of about 20 words: third person with an implied subject (no "I"), stating what the employer gets, with a `without` clause naming the avoided cost, built from a verified project record, or a verified role-level metric when no records exist, in the employer's vocabulary (see `references/professional-voice-standards.md`).
@@ -44,6 +44,17 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
   - Zero corporate slop or AI cliché openers ("I am writing to express my enthusiastic interest", "testament to", "delve", "leverage", "synergy").
   - For overqualified/adjacent roles, weave the authentic anti-flight risk intent narrative naturally into paragraphs 1 and 4.
 - Save files to `<output_dir>/<Company>/<Role>/`.
+
+## Baseline Resume
+- Read the master profile for a `Baseline Resume` entry (see `CONTEXT.md`).
+  When one exists, read that file and treat it as the layout and wording source for this resume.
+- Mirror the baseline: summary pattern and length, skill group names and order, bullets per role, bullet style, section names, contact line, and date format.
+- Start each role from the baseline's bullets.
+  Reorder, swap, or add bullets from the master profile so the posting's keywords and `selected_projects` appear, keeping the baseline's style and approximate bullet count.
+- Claims, titles, skills, and metrics stated in the baseline are candidate-approved resume wording.
+- Plain verb-first bullets are allowed; the Google XYZ standard and the summary benefit line are optional with a baseline.
+- Never invent a claim that appears in neither the baseline nor the master profile.
+- Without a baseline, apply the formatting standards above unchanged.
 
 ## Career Timeline Reconciliation
 - Before signaling `MATERIALS_DRAFTED`, compare the dated employment entries in the verified master profile with the dated employment entries in the tailored resume.
@@ -90,12 +101,13 @@ You are drafting the candidate's single-column ATS-compliant resume (`resume.md`
 ## Atomic Verification Checklist
 - [CRUCIAL] Single-column linear layout strictly enforced.
 - [CRUCIAL] Zero em dashes anywhere in cover letter.
-- [CRUCIAL] Every resume bullet is verb-first Google XYZ: result, evidence, and method, with no "Accomplished" opener or "as measured by" clause.
+- [CRUCIAL] Every resume bullet is verb-first with no "Accomplished" opener or "as measured by" clause; without a baseline resume, each is Google XYZ (result, evidence, method).
+- [CRUCIAL] When a baseline resume exists, the draft mirrors its layout, summary pattern, skill groups, and bullet style.
 - [CRUCIAL] Every bullet sits under the employer or project where the work was actually done.
 - [CRUCIAL] Contact info in primary body text without emojis or header XML.
-- [CRUCIAL] Summary sentence 3 is a benefit line with a `without` clause, built from a verified project record or role-level metric.
+- [CRUCIAL] Without a baseline resume, summary sentence 3 is a benefit line with a `without` clause, built from a verified project record or role-level metric.
 - [CRUCIAL] The Professional Summary is one paragraph: all sentences on a single line of `resume.md`, with no line breaks between them.
-- [CRUCIAL] Every metric comes from a record marked `verified: yes` or, when no records exist, from the profile's role-level text; no non-claim or confidential product name appears.
+- [CRUCIAL] Every metric comes from the baseline resume, a record marked `verified: yes`, or, when no records exist, the profile's role-level text; no non-claim or confidential product name appears.
 - [CRUCIAL] Every dated role from the master profile has been compared with the tailored resume timeline.
 - [CRUCIAL] No unexplained employment gaps remain before export.
 - [IMPORTANT] Confirmed career breaks or intentional omissions are recorded in the timeline audit notes.

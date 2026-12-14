@@ -11,13 +11,14 @@ The resume stays reusable across a role family while every line remains traceabl
   General mode produces only `resume.md`.
 - Headline mirrors the confirmed broad `context.target_title`.
   Body titles stay accurate, including principal, lead, and advisory roles.
-- Use only skills and metrics the master profile lists as verified.
+- When the master profile names a `Baseline Resume`, follow the `Baseline Resume` section of `states/drafting.md`: mirror its layout and wording, and treat its claims as candidate-approved.
+- Use only skills and metrics the master profile lists as verified or the baseline resume states.
   Do not pad the skills section or add a keyword to satisfy an imagined posting.
-- Contact line: city, email, LinkedIn, and GitHub from the master profile.
+- Contact line: the baseline resume's contact line when one exists; otherwise city, email, LinkedIn, and GitHub from the master profile.
   Include a phone number only when the candidate asked for one in `GENERAL_TARGETING`.
 - Preserve every required annotation in the master profile, including advisory-capacity lines and confidentiality labels.
 - Professional Summary stays one paragraph on a single line, built exactly as `states/drafting.md` specifies.
-  Sentence 1 uses the broad target title, sentence 2 gives two or three verified headline metrics, and sentence 3 is a benefit line with a `without` clause.
+  Without a baseline, sentence 1 uses the broad target title, sentence 2 gives two or three verified headline metrics, and sentence 3 is a benefit line with a `without` clause.
 - Select 3 to 5 Project Records from `context.selected_projects`.
   When `selected_projects` is empty, use the chosen track's approved bullets and metrics.
 - Save to `<context.output_dir>/resume.md`.
@@ -36,12 +37,12 @@ The resume stays reusable across a role family while every line remains traceabl
 ## Atomic Verification Checklist
 - [CRUCIAL] Only `resume.md` is drafted; no cover letter, company alignment, or interview prep.
 - [CRUCIAL] Single-column linear layout and body contact info, with no tables or header/footer contact data.
-- [CRUCIAL] Every bullet is verb-first Google XYZ built from verified evidence.
-- [CRUCIAL] Every metric traces to a verified record or verified role-level text.
+- [CRUCIAL] Every bullet is verb-first; without a baseline resume, each is Google XYZ built from verified evidence.
+- [CRUCIAL] Every metric traces to the baseline resume, a verified record, or verified role-level text.
 - [CRUCIAL] The Professional Summary is one paragraph on a single line.
 - [CRUCIAL] Body titles stay accurate while the headline mirrors the broad target title.
 - [CRUCIAL] Every dated role has been compared with the master profile and no unexplained gap remains.
-- [IMPORTANT] Contact line uses city, email, LinkedIn, and GitHub, with phone only when requested.
+- [IMPORTANT] Contact line follows the baseline resume, or uses city, email, LinkedIn, and GitHub, with phone only when requested.
 - [NEGATIVE] No posting-specific keyword padding, invented skill, or unverified claim.
 
 ## Signal

@@ -103,6 +103,7 @@ Triggered when you want a reusable resume without a job posting:
    No cover letter, company research, posting keywords, or role-fit judgment runs.
 4. **Quality Review and Export**: Runs the same blocking rule and metric checks, skips the cover letter check, and exports resume `.docx` and `.pdf` only.
 5. **Phone Optional**: The default contact line is city, email, LinkedIn, and GitHub.
+6. **Baseline Resume**: Name your preferred resume in the master profile with `Baseline Resume: <path>`, and drafted resumes mirror its layout, bullet style, and approved claims.
    A phone number is added only when you ask for one.
 
 ### 3. Maintenance Mode (`MAINTAIN`)

@@ -99,6 +99,8 @@ Triggered when the user asks for a reusable resume without a job posting:
 4. Runs the same blocking quality checks, skips the cover letter check, and exports resume `.docx` and `.pdf` only.
 5. Uses city, email, LinkedIn, and GitHub by default; phone is added only on request.
 
+When the master profile names a Baseline Resume, every drafted resume mirrors its layout and bullet style, and its claims count as candidate-approved (see `CONTEXT.md`).
+
 ### 3. Maintenance Mode (`MAINTAIN`)
 Triggered when the user wants to add an accomplishment, promotion, or new skill:
 1. Loads target profile record.
