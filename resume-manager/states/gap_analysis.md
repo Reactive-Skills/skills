@@ -8,7 +8,8 @@ You are calibrating job description keywords against the candidate's verified pr
   - < 25 keywords risks invisibility in recruiter search queries.
   - > 35 keywords risks triggering automated AI keyword-stuffing penalties.
 - Calibrated Uncertainty & Socratic Verification:
-  - If the JD requires tools, compliance standards, or domain skills not currently recorded in the candidate's profile, ask the candidate whether they have hands-on or adjacent experience before including them.
+  - Terms stated in the baseline resume named by the master profile (see `CONTEXT.md`) count as verified.
+  - If the JD requires tools, compliance standards, or domain skills recorded in neither the candidate's profile nor the baseline resume, ask the candidate whether they have hands-on or adjacent experience before including them.
   - Never fabricate or hallucinate unearned skills.
 
 ## Instructions

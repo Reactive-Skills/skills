@@ -106,6 +106,10 @@ class ConvertResumeLayoutTest(unittest.TestCase):
             p = find(build(md), "building data platforms")
             self.assertNotEqual(p.alignment, WD_ALIGN_PARAGRAPH.CENTER)
 
+    def test_section_heading_keeps_written_case(self):
+        p = find(build(RESUME_MD), "Professional Summary")
+        self.assertEqual(p.text, "Professional Summary")
+
     def test_contact_line_is_centered(self):
         p = find(build(RESUME_MD), "jane@example.com")
         self.assertEqual(p.alignment, WD_ALIGN_PARAGRAPH.CENTER)

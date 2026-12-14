@@ -134,7 +134,7 @@ def convert_md_to_docx(md_path: Path, docx_path: Path):
       # Name                                  -> large centered name (first H1 only)
       **Headline** or a later # Headline      -> small centered subtitle
       contact lines before the first ##       -> small centered contact block
-      ## Section                              -> uppercase heading with a gray rule
+      ## Section                              -> heading in its written case with a gray rule
       ### Company | Mon YYYY – Present        -> bold left, bold dates right-aligned by tab stop
       *Title* | City, ST (line after ###)     -> italic left, italic location right-aligned
       - bullet                                -> compact hanging-indent bullet
@@ -252,7 +252,7 @@ def convert_md_to_docx(md_path: Path, docx_path: Path):
         if line_str.startswith("## "):
             p = paragraph(before=8, after=3)
             p.paragraph_format.keep_with_next = True
-            add_text(p, line_str[3:].strip().upper(), size=11, bold=True)
+            add_text(p, line_str[3:].strip(), size=11, bold=True)
             heading_rule(p)
             in_header = False
             after_h3 = False
@@ -357,7 +357,7 @@ def convert_md_to_pdf_browser(md_path: Path, pdf_path: Path, css_path: Path = No
     @page { size: letter; margin: 0.4in 0.5in; }
     body { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 10pt; line-height: 1.3; color: #000; margin: 0; padding: 0; }
     h1 { font-size: 24pt; font-weight: 400; text-align: center; margin: 0; color: #000; }
-    h2 { font-size: 11pt; text-transform: uppercase; border-bottom: 1px solid #999; padding-bottom: 2px; margin: 10px 0 4px 0; color: #000; font-weight: 700; }
+    h2 { font-size: 11pt; border-bottom: 1px solid #999; padding-bottom: 2px; margin: 10px 0 4px 0; color: #000; font-weight: 700; }
     h3 { font-size: 10.5pt; margin: 6px 0 0 0; color: #000; font-weight: 700; }
     p { margin: 1px 0; }
     ul { margin: 1px 0 4px 0.17in; padding: 0; }

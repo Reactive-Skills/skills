@@ -82,6 +82,13 @@ class ProjectRecordContractTests(unittest.TestCase):
         self.assertIn("benefit line", read("states/drafting.md"))
         self.assertIn("follow the benefit sentence immediately", read("states/drafting.md"))
 
+    def test_baseline_resume_overrides_layout_and_supports_claims(self):
+        self.assertIn("### Baseline Resume", read("CONTEXT.md"))
+        self.assertIn("## Baseline Resume", read("states/drafting.md"))
+        self.assertIn("baseline resume", read("states/quality_review.md"))
+        self.assertIn("baseline resume", read("states/gap_analysis.md"))
+        self.assertIn("Baseline Resume", read("states/general_drafting.md"))
+
     def test_drafting_and_review_enforce_verified_metrics(self):
         drafting = read("states/drafting.md")
         review = read("states/quality_review.md")

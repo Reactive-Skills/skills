@@ -28,10 +28,10 @@ This state judges resume quality, not authorship: no check here can tell whether
    - the same opening verb on more than two bullets
    - an "Accomplished" opener, an "as measured by" clause, or stacked hedges such as "up to approximately"
    - an em dash, or a double hyphen used as one
-   - a statement the master profile lists as a non-claim
+   - a statement the master profile lists as a non-claim, unless the baseline resume states it
    - a confidential internal product name (a record with `visibility: confidential` carries the resume label to use instead)
 3. Check every number and percentage in the resume against the master profile.
-   A metric is supported only when a Project Record lists it with `verified: yes` or the profile's role text states it.
+   A metric is supported only when a Project Record lists it with `verified: yes`, the profile's role text states it, or the baseline resume named by the master profile states it.
    Record each one the profile does not support in `unverified_metrics`.
 4. Run the two quality checks on every experience bullet, one bullet per call, with the state `{"bullet": "<bullet text without the leading dash>"}`:
    ```bash

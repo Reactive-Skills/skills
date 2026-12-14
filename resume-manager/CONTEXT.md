@@ -1,5 +1,20 @@
 # Domain Glossary & Ubiquitous Language: resume-manager
 
+## Contents
+
+- [Core Entities & Concepts](#core-entities-concepts)
+  - [Master Experience Profile (`master_profile.md`)](#master-experience-profile-master_profilemd)
+- [Profile Home and Path Resolution](#profile-home-and-path-resolution)
+  - [Profile Archetype / Specialized Track](#profile-archetype-specialized-track)
+  - [Overqualification & Flight-Risk Calibration](#overqualification-flight-risk-calibration)
+  - [Role Fit Judgment](#role-fit-judgment)
+  - [The 25–35 Keyword "Goldilocks Zone"](#the-2535-keyword-goldilocks-zone)
+  - [Google XYZ Formula](#google-xyz-formula)
+  - [Project Record](#project-record)
+  - [Story Seed](#story-seed)
+  - [Derived Figure](#derived-figure)
+  - [Baseline Resume](#baseline-resume)
+
 ## Core Entities & Concepts
 
 ### Master Experience Profile (`master_profile.md`)
@@ -58,6 +73,7 @@ Example with an audience: "Gave internal analysts and external consumers access 
 Never open with "Accomplished", never write "as measured by", and never use evidence that restates the action ("as measured by team size mentored").
 Action-only bullets with no evidence are strictly prohibited, and a vague claim such as "improved processes" is not evidence.
 This ban applies to rendered bullets, not to the raw facts of a Project Record.
+When a Baseline Resume exists, drafted bullets follow its style and XYZ is optional.
 
 ### Project Record
 The unit of granular career evidence in the master profile.
@@ -96,3 +112,12 @@ It is raw material for interview answers, not resume text.
 A number computed from a verified metric to make scale easier to hear, such as a daily count restated per second.
 Label it derived and show the arithmetic.
 Use it only in spoken answers, never on a resume.
+
+### Baseline Resume
+A resume the candidate has chosen as the model for every drafted resume.
+The master profile names it with a line `Baseline Resume: <path>`; the file stays in the candidate's private files.
+Drafting mirrors its layout, summary pattern, skill groups, bullets per role, bullet style, section names, contact line, and date format, then tailors its bullets and skills to the posting from the master profile.
+Its claims, titles, skills, and metrics are candidate-approved resume wording: gap analysis treats its terms as verified and quality review treats its metrics as supported.
+Plain verb-first bullets are allowed; Google XYZ and the summary benefit line are optional.
+Claims found in neither the baseline nor the master profile still need the candidate's confirmation.
+Without a baseline, the Google XYZ standard and the three-sentence summary apply unchanged.
